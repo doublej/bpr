@@ -1,0 +1,78 @@
+// Package beepertest provides an in-memory beeper.Client so command and render
+// logic can be unit-tested without Beeper Desktop running.
+package beepertest
+
+import (
+	"context"
+
+	"bpr/internal/apperr"
+	"bpr/internal/beeper"
+	"bpr/internal/domain"
+)
+
+// Fake is a scriptable beeper.Client. Set the slices, then drive a command.
+type Fake struct {
+	Chats    []domain.Chat
+	Messages []domain.Message
+	Accounts []domain.Account
+	Err      error // when set, every call returns it
+}
+
+var _ beeper.Client = (*Fake)(nil)
+
+func (f *Fake) ChatsList(_ context.Context, limit int) ([]domain.Chat, error) {
+	if f.Err != nil {
+		return nil, f.Err
+	}
+	return cap_(f.Chats, limit), nil
+}
+
+func (f *Fake) ChatGet(_ context.Context, id string) (domain.Chat, error) {
+	if f.Err != nil {
+		return domain.Chat{}, f.Err
+	}
+	for _, c := range f.Chats {
+		if c.ID == id {
+			return c, nil
+		}
+	}
+	return domain.Chat{}, notFound("chat", id)
+}
+
+func (f *Fake) MessagesList(_ context.Context, _ string, limit int) ([]domain.Message, error) {
+	if f.Err != nil {
+		return nil, f.Err
+	}
+	return cap_(f.Messages, limit), nil
+}
+
+func (f *Fake) MessageGet(_ context.Context, id string) (domain.Message, error) {
+	if f.Err != nil {
+		return domain.Message{}, f.Err
+	}
+	for _, m := range f.Messages {
+		if m.ID == id {
+			return m, nil
+		}
+	}
+	return domain.Message{}, notFound("message", id)
+}
+
+func (f *Fake) AccountsList(_ context.Context) ([]domain.Account, error) {
+	if f.Err != nil {
+		return nil, f.Err
+	}
+	return f.Accounts, nil
+}
+
+func cap_[T any](xs []T, limit int) []T {
+	if limit >= 0 && limit < len(xs) {
+		return xs[:limit]
+	}
+	return xs
+}
+
+func notFound(kind, id string) error {
+	return apperr.New(apperr.CategoryUser, "NOT_FOUND", "no such "+kind+": "+id).
+		WithHint("re-run the matching list to refresh ids")
+}
