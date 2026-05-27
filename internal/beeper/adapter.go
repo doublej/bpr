@@ -92,14 +92,14 @@ func wrap(err error) error {
 	}
 	return apperr.New(apperr.CategoryUpstream, "CONNECT", err.Error()).
 		WithHint("is Beeper Desktop running and reachable?").
-		WithSuggestion("bpr doctor")
+		WithSuggestion("bpr accounts list")
 }
 
 func mapStatus(e *beeperdesktopapi.Error) *apperr.Error {
 	switch {
 	case e.StatusCode == 401, e.StatusCode == 403:
 		return apperr.New(apperr.CategoryUser, "AUTH", "Beeper rejected the access token").
-			WithHint("set a valid BEEPER_ACCESS_TOKEN").WithSuggestion("bpr doctor")
+			WithHint("set a valid BEEPER_ACCESS_TOKEN").WithSuggestion("bpr prime")
 	case e.StatusCode == 404:
 		return apperr.New(apperr.CategoryUser, "NOT_FOUND", "no such resource").
 			WithHint("re-run the matching list to refresh ids")

@@ -1,0 +1,94 @@
+// Package primer renders bpr's agent contract: the one command an agent reads
+// to learn the whole CLI — commands, flags, id scheme, output shapes, error
+// codes, workflow, and guardrails — without exploring or guessing.
+package primer
+
+import "os"
+
+// Command is the primer's view of one verb-group.
+type Command struct {
+	Name    string `json:"name"`
+	Summary string `json:"summary"`
+	Usage   string `json:"usage"`
+}
+
+// ErrCode documents one error code an agent may encounter.
+type ErrCode struct {
+	Code    string `json:"code"`
+	Meaning string `json:"meaning"`
+}
+
+// Env is the live detected auth/connection state.
+type Env struct {
+	TokenSet bool   `json:"tokenSet"`
+	BaseURL  string `json:"baseURL,omitempty"`
+}
+
+// Data is the full contract; render it as Markdown (TTY) or marshal as JSON.
+type Data struct {
+	Name     string    `json:"name"`
+	Version  string    `json:"version"`
+	Purpose  string    `json:"purpose"`
+	Commands []Command `json:"commands"`
+	Globals  []string  `json:"globals"`
+	IDScheme string    `json:"idScheme"`
+	Output   string    `json:"outputContract"`
+	Errors   []ErrCode `json:"errorCodes"`
+	Workflow []string  `json:"workflow"`
+	Guards   []string  `json:"guardrails"`
+	Env      Env       `json:"env"`
+}
+
+const purpose = "Read and search Beeper chats and messages from the command line, built for LLM agents."
+
+const idScheme = "Entities use short, stable ids: CHT- chat, MSG- message, ACC- account, USR- user. " +
+	"An id printed by one command can be passed straight back to the next and survives re-query. " +
+	"Raw Beeper ids are also accepted as input."
+
+const outputContract = "Dense tables on a TTY; JSON when piped or with --json. stdout is data, stderr is notices. " +
+	"On failure, JSON mode prints {\"error\":{code,message,hint,category,retryable,suggestion}} to stdout and exits non-zero."
+
+var globals = []string{
+	"--json    force JSON (otherwise auto-on when stdout is piped)",
+	"--limit N cap rows (default 20)",
+	"-q        suppress stderr notices",
+}
+
+var workflow = []string{
+	"bpr accounts list — confirm a connected account",
+	"bpr chats list — find a chat, note its CHT- id",
+	"bpr messages list <CHT-id> — read recent messages",
+	"bpr chats get <id> / bpr messages get <id> — inspect one in full",
+}
+
+var guards = []string{
+	"Use only the commands listed here; do not invent flags.",
+	"Pipe to capture JSON (e.g. bpr chats list | jq) and check the exit code before trusting output.",
+	"Set BEEPER_ACCESS_TOKEN before read commands; bpr prime shows whether it is detected.",
+}
+
+// New assembles the contract from the live command list and detected env plus
+// the static guarantees an agent can depend on.
+func New(version string, cmds []Command, env Env) Data {
+	return Data{
+		Name: "bpr", Version: version, Purpose: purpose, Commands: cmds, Globals: globals,
+		IDScheme: idScheme, Output: outputContract, Errors: errorCodes(),
+		Workflow: workflow, Guards: guards, Env: env,
+	}
+}
+
+func errorCodes() []ErrCode {
+	return []ErrCode{
+		{"AUTH", "token missing or rejected — set BEEPER_ACCESS_TOKEN"},
+		{"NOT_FOUND", "no such id — re-run the matching list to refresh"},
+		{"CONNECT", "Beeper Desktop unreachable — is it running?"},
+		{"UPSTREAM", "Beeper API error"},
+		{"USAGE", "bad subcommand or missing argument"},
+		{"UNKNOWN_COMMAND", "no such command — see the suggestion"},
+	}
+}
+
+// DetectEnv reads the live auth/connection environment.
+func DetectEnv() Env {
+	return Env{TokenSet: os.Getenv("BEEPER_ACCESS_TOKEN") != "", BaseURL: os.Getenv("BEEPER_BASE_URL")}
+}
