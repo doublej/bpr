@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 )
 
@@ -49,13 +50,19 @@ func (s *Store) Register(prefix, raw string) string {
 }
 
 // Resolve turns user input into a raw id: a known short id maps back to its raw
-// form; anything else is assumed already raw and passed through unchanged.
+// form; anything else is assumed already raw and passed through unchanged. Short
+// ids are canonical uppercase, so lookup is case-insensitive for them while raw
+// ids (e.g. Matrix @user:server) are left exactly as typed.
 func (s *Store) Resolve(input string) string {
 	s.mu.Lock()
-	raw, ok := s.m[input]
-	s.mu.Unlock()
-	if ok {
+	defer s.mu.Unlock()
+	if raw, ok := s.m[input]; ok {
 		return raw
+	}
+	if up := strings.ToUpper(input); up != input {
+		if raw, ok := s.m[up]; ok {
+			return raw
+		}
 	}
 	return input
 }
