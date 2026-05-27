@@ -1,0 +1,6 @@
+{
+  "description": "Better Beeper CLI for Agents",
+  "type": "go",
+  "framework": "stdlib",
+  "archived": false
+}

@@ -1,0 +1,19 @@
+{
+  "template": "go/cli",
+  "template_version": "1.0.0",
+  "template_source": {
+    "type": "local",
+    "path": "/Users/jurrejan/Documents/development/_management/cookiecutter-templates",
+    "git_remote": "git@github.com:doublej/cookiecutter-templates.git",
+    "git_sha": "6016bf29e284761f9f9dd03bc209d7579f958472"
+  },
+  "rendered_at": "2026-05-27T20:23:57.435698+00:00",
+  "context": {
+    "project_name": "bpr",
+    "project_slug": "bpr",
+    "description": "Better Beeper CLI for Agents",
+    "author": "Jurre-Jan Smit",
+    "mcp_servers": "none",
+    "mcp_scope": "project"
+  }
+}
