@@ -22,7 +22,11 @@ func printHelp(reg *Registry, out *render.Renderer) {
 }
 
 func helpJSON(reg *Registry) any {
-	type cmd struct{ Name, Summary, Usage string }
+	type cmd struct {
+		Name    string `json:"name"`
+		Summary string `json:"summary"`
+		Usage   string `json:"usage"`
+	}
 	cmds := make([]cmd, 0, len(reg.order))
 	for _, c := range reg.Commands() {
 		cmds = append(cmds, cmd{c.Name(), c.Summary(), c.Usage()})

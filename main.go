@@ -1,44 +1,26 @@
-// Command bpr is Better Beeper CLI for Agents.
+// Command bpr is a Beeper Desktop CLI built for LLM agents.
 package main
 
 import (
-	"errors"
-	"flag"
-	"fmt"
 	"os"
+
+	"bpr/internal/cli"
+	"bpr/internal/command/accounts"
+	"bpr/internal/command/agent"
+	"bpr/internal/command/chats"
+	"bpr/internal/command/messages"
+	"bpr/internal/command/meta"
 )
 
-func main() {
-	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(1)
-	}
-}
+func main() { os.Exit(cli.Main(os.Args[1:], registry())) }
 
-// run parses flags and dispatches. Returns nil on -h/--help.
-func run(args []string) error {
-	fs := flag.NewFlagSet("bpr", flag.ContinueOnError)
-	verbose := fs.Bool("verbose", false, "enable verbose output")
-	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return nil
-		}
-		return err
-	}
-	return process(fs.Args(), *verbose)
-}
-
-// process handles the parsed positional inputs.
-func process(inputs []string, verbose bool) error {
-	if len(inputs) == 0 {
-		fmt.Println("No input provided. Use --help for usage.")
-		return nil
-	}
-	if verbose {
-		fmt.Printf("processing %d input(s)\n", len(inputs))
-	}
-	for _, in := range inputs {
-		fmt.Println("Processing:", in)
-	}
-	return nil
+// registry wires every verb-group into the dispatch table.
+func registry() *cli.Registry {
+	reg := cli.NewRegistry()
+	reg.Add(meta.New())
+	reg.Add(chats.New())
+	reg.Add(messages.New())
+	reg.Add(accounts.New())
+	reg.Add(agent.New())
+	return reg
 }
