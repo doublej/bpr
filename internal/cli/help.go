@@ -1,0 +1,71 @@
+package cli
+
+import (
+	"fmt"
+	"strings"
+
+	"bpr/internal/apperr"
+	"bpr/internal/render"
+)
+
+// printHelp lists every command with a one-line description and points at prime
+// for the full contract.
+func printHelp(reg *Registry, out *render.Renderer) {
+	var b strings.Builder
+	b.WriteString("bpr — Better Beeper CLI for agents\n\nCommands:\n")
+	for _, c := range reg.Commands() {
+		fmt.Fprintf(&b, "  %-9s %s\n", c.Name(), c.Summary())
+	}
+	b.WriteString("\nGlobal flags: --json  --limit N  -q\n")
+	b.WriteString("Run `bpr prime` for the full agent contract.\n")
+	_ = out.Emit(b.String(), helpJSON(reg))
+}
+
+func helpJSON(reg *Registry) any {
+	type cmd struct{ Name, Summary, Usage string }
+	cmds := make([]cmd, 0, len(reg.order))
+	for _, c := range reg.Commands() {
+		cmds = append(cmds, cmd{c.Name(), c.Summary(), c.Usage()})
+	}
+	return map[string]any{"name": "bpr", "commands": cmds}
+}
+
+// unknownCommand reports an unknown verb and suggests the nearest match so the
+// agent self-corrects in one step.
+func unknownCommand(reg *Registry, name string) *apperr.Error {
+	e := apperr.New(apperr.CategoryUser, "UNKNOWN_COMMAND", "no such command: "+name).
+		WithHint("run `bpr help` to list commands")
+	if near := nearest(name, reg); near != "" {
+		e.WithSuggestion("bpr " + near)
+	}
+	return e
+}
+
+func nearest(target string, reg *Registry) string {
+	best, bestDist := "", 4
+	for _, c := range reg.Commands() {
+		if d := levenshtein(target, c.Name()); d < bestDist {
+			best, bestDist = c.Name(), d
+		}
+	}
+	return best
+}
+
+func levenshtein(a, b string) int {
+	prev := make([]int, len(b)+1)
+	for j := range prev {
+		prev[j] = j
+	}
+	for i := 1; i <= len(a); i++ {
+		cur := []int{i}
+		for j := 1; j <= len(b); j++ {
+			cost := 1
+			if a[i-1] == b[j-1] {
+				cost = 0
+			}
+			cur = append(cur, min(cur[j-1]+1, prev[j]+1, prev[j-1]+cost))
+		}
+		prev = cur
+	}
+	return prev[len(b)]
+}
