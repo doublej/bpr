@@ -30,14 +30,19 @@ func Main(args []string, reg *Registry) int {
 	store := ids.Open()
 	defer func() { _ = store.Flush() }()
 
-	out := render.New(render.ResolveMode(g.JSON, render.IsTTY(), false))
-	if len(g.Rest) == 0 || isHelp(g.Rest[0]) {
+	verb := ""
+	if len(g.Rest) > 0 {
+		verb = g.Rest[0]
+	}
+	cmd, known := reg.Get(verb)
+	out := render.New(render.ResolveMode(g.JSON, render.IsTTY(), known && isArtifact(cmd)))
+
+	if verb == "" || isHelp(verb) {
 		printHelp(reg, out)
 		return 0
 	}
-	cmd, ok := reg.Get(g.Rest[0])
-	if !ok {
-		out.Fail(unknownCommand(reg, g.Rest[0]))
+	if !known {
+		out.Fail(unknownCommand(reg, verb))
 		return 2
 	}
 	d := &Deps{

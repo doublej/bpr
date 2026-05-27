@@ -15,6 +15,18 @@ type Command interface {
 	Run(ctx context.Context, d *Deps, args []string) error
 }
 
+// RawArtifact marks a command whose output is a readable text artifact (like
+// prime's contract): it stays Markdown even when piped, emitting JSON only when
+// --json is explicit. Future takeout/export commands will implement it too.
+type RawArtifact interface {
+	RawArtifact() bool
+}
+
+func isArtifact(c Command) bool {
+	a, ok := c.(RawArtifact)
+	return ok && a.RawArtifact()
+}
+
 // Registry holds commands in registration order.
 type Registry struct {
 	m     map[string]Command

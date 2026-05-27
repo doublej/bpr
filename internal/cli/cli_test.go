@@ -52,9 +52,22 @@ func TestFailMapsAppErrorExitCode(t *testing.T) {
 	}
 }
 
+func TestIsArtifactDetectsRawCommands(t *testing.T) {
+	if isArtifact(stubCmd{name: "chats"}) {
+		t.Error("a plain command should not be a raw artifact")
+	}
+	if !isArtifact(rawCmd{stubCmd{name: "prime"}}) {
+		t.Error("a RawArtifact command should be detected (stays Markdown when piped)")
+	}
+}
+
 type stubCmd struct{ name string }
 
 func (s stubCmd) Name() string                               { return s.name }
 func (s stubCmd) Summary() string                            { return "" }
 func (s stubCmd) Usage() string                              { return "" }
 func (s stubCmd) Run(context.Context, *Deps, []string) error { return nil }
+
+type rawCmd struct{ stubCmd }
+
+func (rawCmd) RawArtifact() bool { return true }

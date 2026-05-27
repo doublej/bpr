@@ -4,6 +4,7 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+.onenv.json
 
 # Compiled output
 /bin/

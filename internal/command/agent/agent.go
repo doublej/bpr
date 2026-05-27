@@ -19,6 +19,10 @@ func (command) Name() string    { return "prime" }
 func (command) Summary() string { return "print the full agent contract" }
 func (command) Usage() string   { return "prime" }
 
+// RawArtifact keeps the contract in Markdown even when piped — it is meant to be
+// read; --json still forces the machine form.
+func (command) RawArtifact() bool { return true }
+
 func (command) Run(_ context.Context, d *cli.Deps, _ []string) error {
 	data := primer.New(meta.Version, commands(d), primer.DetectEnv())
 	return d.Out.Emit(data.Markdown(), data)
