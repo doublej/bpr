@@ -1,31 +1,47 @@
 # bpr
 
-Better Beeper CLI for Agents
+> Better Beeper CLI for Agents
+
+A Beeper Desktop CLI designed for LLM agents: short stable ids, output that
+switches to JSON when piped, structured errors with hints, and a one-shot
+`prime` contract. Wraps the official Go SDK (`github.com/beeper/desktop-api-go/v5`).
 
 ## Requirements
 
 - [Go](https://go.dev/dl/) 1.24+
+- [Beeper Desktop](https://www.beeper.com/) running locally, with `BEEPER_ACCESS_TOKEN` set
 
 ## Getting Started
 
 ```bash
-go build ./...
-go run . --help
+just build-release            # → bin/bpr
+export BEEPER_ACCESS_TOKEN=…   # bpr prime shows whether it is detected
+bin/bpr prime                 # the full agent contract
+bin/bpr chats list            # dense table on a TTY, JSON when piped
+bin/bpr chats list | jq       # auto-JSON on pipe
 ```
 
-## Common Commands
+## Commands
 
 | Command | Description |
 |---------|-------------|
-| `go run . -- <args>` | Run the CLI |
-| `go build ./...` | Compile all packages |
-| `go test ./...` | Run tests |
-| `just build-release` | Build a stripped release binary into `bin/` |
-| `just check` | Run all quality gates |
+| `bpr prime` | print the full agent contract (commands, ids, output, errors) |
+| `bpr chats list` · `chats get <id>` | list / inspect chats |
+| `bpr messages list <chat>` · `messages get <id>` | list / inspect messages |
+| `bpr accounts list` | list connected accounts |
+| `bpr version` | print the version |
 
-## Project Structure
+Global flags (accepted anywhere on the line): `--json`, `--limit N`, `-q`.
+IDs are short and stable (`CHT-`, `MSG-`, `ACC-`, `USR-`) and can be passed
+straight back into the next command.
 
-```
-main.go          # flag-based CLI entry point
-main_test.go     # unit tests
-```
+## Development
+
+| Command | Description |
+|---------|-------------|
+| `just run -- <args>` | run the CLI |
+| `just check` | all quality gates (just-fmt, loc, dir, fmt, vet, test) |
+| `just smoke` | live smoke test (needs `BEEPER_ACCESS_TOKEN`) |
+| `just build-release` | stripped release binary into `bin/` |
+
+See `CLAUDE.md` for the package tree and the SDK adapter boundary.

@@ -4,22 +4,29 @@
 
 ## What this is
 
-A Go command-line tool built on the standard library. `go` manages the module, the `flag` package parses args, errors bubble up to `main` which sets the exit code. No third-party dependencies by default.
+A Beeper Desktop CLI designed for LLM agents. It wraps the official Go SDK (`github.com/beeper/desktop-api-go/v5`) behind a hard adapter boundary and exposes short stable ids, output that switches to JSON when piped, structured errors with hints, and a one-shot `prime` contract. `go` manages the module; errors bubble up to `main`, which maps them to an exit code.
 
 ## Mental model
 
 ```
-main.go          # entry — main() → run(args) → process(inputs, verbose)
-main_test.go     # table-free unit tests for run/process
-go.mod           # module path + Go version
-Justfile         # task runner
+main.go                  # thin: main() → cli.Main(os.Args[1:], registry()) → exit code
+internal/
+  cli/                   # composition root: globals pre-parse, registry, dispatch, help, error→exit
+  command/<group>/       # one verb-group per dir (chats, messages, accounts, agent, meta); 2nd-level dispatch on args[0]
+  beeper/                # THE SDK adapter — the only package importing the SDK; + beepertest fake
+  domain/                # bpr's own flat models — zero SDK imports
+  ids/                   # short stable ids (CHT-/MSG-/ACC-/USR-) + Matrix strip + persistent short→raw store
+  render/                # adaptive output: dense tables (TTY) vs JSON (piped), structured errors
+  primer/                # the `prime` agent contract (Markdown + JSON)
+  apperr/                # structured code/message/hint/category/retryable errors
 ```
 
-The runtime path is `binary → main → run (flag parse) → process`. `main` does nothing but call `run` and translate a returned error into a non-zero exit. New behaviour goes in `process` or sibling functions; new flags are registered on the `FlagSet` in `run`.
+The runtime path is `binary → main → cli.Main → registry dispatch → command → beeper adapter → SDK`. `main` only builds the registry and maps the returned error to an exit code. New behaviour is a new `command/<group>` package (registered in `main`) or a method on the `beeper.Client` interface; the adapter boundary keeps everything above it testable against `beepertest.Fake`.
 
 ## Invariants
 
-- Go 1.24, stdlib-only. Add a dependency only with a reason (`go get <module>`); keep `go.mod`/`go.sum` committed.
+- Go 1.24. One sanctioned dependency — the Beeper SDK `github.com/beeper/desktop-api-go/v5`, imported only inside `internal/beeper`. Add further deps only with a reason (`go get` + `go mod tidy`); keep `go.mod`/`go.sum` committed.
+- The SDK seam is absolute: nothing outside `internal/beeper/*` imports `beeperdesktopapi`/`shared`/`option`/`param`. Above it, only `domain` types and short ids exist, so a raw Matrix id cannot structurally reach the user.
 - `go vet ./...` must be clean — it is the lint bar.
 - `gofmt` is non-negotiable: all `.go` files stay formatted (`just fmt`).
 - `main` is thin; real logic lives in testable functions that return `error`.
@@ -28,10 +35,11 @@ The runtime path is `binary → main → run (flag parse) → process`. `main` d
 
 ## Common change patterns
 
-- **Add a flag** → register it on the `FlagSet` in `run`, thread the value into `process`.
-- **Add a subcommand** → switch on `fs.Args()[0]` in `run`, or split into a `cmd/` layout if it grows.
-- **Add a package** → new dir with its own `package <name>`, import via the module path in `go.mod`.
-- **Add a dependency** → `go get <module>` then `go mod tidy`.
+- **Add a verb-group command** → new `internal/command/<group>` package implementing `cli.Command` (Name/Summary/Usage/Run with 2nd-level dispatch on `args[0]`); register it in `main.registry()`.
+- **Add a subcommand** → a new `case` in that group's `Run` switch plus one small `run<Sub>` function.
+- **Add a Beeper capability** → add a method to `beeper.Client`, implement it in the adapter (+ a converter), and stub it in `beepertest.Fake`.
+- **Add a global flag** → parse it in `cli/globals.go` and thread it through `Deps`.
+- **Add a dependency** → `go get <module>` then `go mod tidy` (justify per agent.md).
 
 ## Verification
 
@@ -44,6 +52,7 @@ Recipe reference:
 - `just lint` — `go vet ./...`
 - `just fmt` / `just fmt-check` — `gofmt -w .` / fail if any file is unformatted
 - `just test` — `go test ./...`
+- `just smoke` — live smoke test against Beeper Desktop (no-op without `BEEPER_ACCESS_TOKEN`)
 - `just run -- <args>` — `go run .`
 - `just build` / `just build-release` — compile all packages / stripped release binary into `bin/`
 - `just loc-check` / `just dir-check` — file-size and per-directory thresholds from `.quality.json`

@@ -4,8 +4,8 @@
 
 ## Stack
 
-- Go 1.24, standard library only
-- CLI parsing: `flag` (stdlib)
+- Go 1.24; one dependency — the Beeper SDK `github.com/beeper/desktop-api-go/v5`, isolated in `internal/beeper`
+- CLI: hand-rolled dispatch in `internal/cli`, stdlib `flag` per subcommand
 - Tooling: `go vet`, `gofmt`, `go test`
 
 ## Commands
@@ -17,6 +17,7 @@ Use `just` as the task runner:
 - `just fmt` — format with `gofmt`
 - `just fmt-check` — fail if any file is unformatted
 - `just test` — `go test ./...`
+- `just smoke` — live smoke test against Beeper Desktop (needs `BEEPER_ACCESS_TOKEN`)
 - `just run -- <args>` — run the CLI
 - `just build` — `go build ./...`
 - `just build-release` — stripped release binary into `bin/`
@@ -28,10 +29,12 @@ Use `just` as the task runner:
 ## Project Structure
 
 ```
-main.go          # flag-based CLI entry point
-main_test.go     # unit tests
-go.mod           # module config
-Justfile         # task runner
+main.go              # thin entry: builds the registry, calls cli.Main
+internal/cli/        # dispatch, global flags, help, error→exit
+internal/command/    # one package per verb-group (chats, messages, accounts, agent, meta)
+internal/beeper/     # SDK adapter (only SDK importer) + beepertest fake
+internal/...         # domain, ids, render, primer, apperr (see CLAUDE.md)
+go.mod / Justfile    # module config / task runner
 ```
 
 ## Conventions

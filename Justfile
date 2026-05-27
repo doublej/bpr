@@ -37,6 +37,22 @@ fmt-check:
 test:
     go test ./...
 
+# Smoke-test against live Beeper Desktop; no-op without BEEPER_ACCESS_TOKEN.
+[group('quality')]
+smoke:
+    #!/usr/bin/env zsh
+    set -uo pipefail
+    if [[ -z "${BEEPER_ACCESS_TOKEN:-}" ]]; then
+        echo "skip: set BEEPER_ACCESS_TOKEN to smoke-test against live Beeper Desktop" >&2
+        exit 0
+    fi
+    go build -o bin/bpr .
+    echo '→ version'                     ; ./bin/bpr version
+    echo '→ accounts list'               ; ./bin/bpr accounts list
+    echo '→ chats list (markdown on TTY)'; ./bin/bpr chats list
+    echo '→ chats list | head (auto-JSON on pipe)'; ./bin/bpr chats list | head -20
+    echo '→ prime'                       ; ./bin/bpr prime >/dev/null && echo ok
+
 [group('quality')]
 loc-check:
     #!/usr/bin/env zsh
