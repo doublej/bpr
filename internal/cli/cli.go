@@ -60,6 +60,14 @@ func resolveLimit(l int) int {
 	return l
 }
 
+// CapNotice warns on stderr when a result set was likely truncated at the limit,
+// so the agent knows output was capped and how to widen it.
+func (d *Deps) CapNotice(n int) {
+	if !d.Quiet && d.Limit > 0 && n >= d.Limit {
+		d.Out.Notice("showing first %d (use --limit to widen)", n)
+	}
+}
+
 // fail maps an error to an exit code, rendering structured errors as-is and
 // wrapping anything unexpected as an internal error.
 func fail(out *render.Renderer, err error) int {

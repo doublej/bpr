@@ -1,0 +1,49 @@
+package chats
+
+import (
+	"bytes"
+	"context"
+	"strings"
+	"testing"
+
+	"bpr/internal/beeper/beepertest"
+	"bpr/internal/cli"
+	"bpr/internal/domain"
+	"bpr/internal/ids"
+	"bpr/internal/render"
+)
+
+func deps(mode render.Mode, fake *beepertest.Fake) (*cli.Deps, *bytes.Buffer) {
+	out := &bytes.Buffer{}
+	r := &render.Renderer{Mode: mode, Out: out, Diag: &bytes.Buffer{}}
+	return &cli.Deps{Client: fake, IDs: ids.Open(), Out: r, Limit: 20}, out
+}
+
+func TestListRendersHumanTable(t *testing.T) {
+	d, out := deps(render.Human, &beepertest.Fake{Chats: []domain.Chat{
+		{ID: "CHT-1", Title: "Team", Network: "slack", Unread: 2},
+	}})
+	if err := New().Run(context.Background(), d, []string{"list"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "CHT-1") || !strings.Contains(out.String(), "Team") {
+		t.Errorf("table missing data: %q", out.String())
+	}
+}
+
+func TestGetEmitsJSON(t *testing.T) {
+	d, out := deps(render.JSON, &beepertest.Fake{Chats: []domain.Chat{{ID: "CHT-1", Title: "Team"}}})
+	if err := New().Run(context.Background(), d, []string{"get", "CHT-1"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), `"id": "CHT-1"`) {
+		t.Errorf("json missing id: %q", out.String())
+	}
+}
+
+func TestUnknownSubcommandErrors(t *testing.T) {
+	d, _ := deps(render.JSON, &beepertest.Fake{})
+	if err := New().Run(context.Background(), d, []string{"frobnicate"}); err == nil {
+		t.Fatal("want a usage error for unknown subcommand")
+	}
+}
