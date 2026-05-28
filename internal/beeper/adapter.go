@@ -84,6 +84,14 @@ func (a *adapter) AccountsList(ctx context.Context) ([]domain.Account, error) {
 	return out, nil
 }
 
+func (a *adapter) Info(ctx context.Context) (domain.Health, error) {
+	r, err := a.sdk.Info.Get(ctx)
+	if err != nil {
+		return domain.Health{}, wrap(err)
+	}
+	return convertHealth(*r), nil
+}
+
 // pager is the common shape of the SDK's auto-pagers.
 type pager[T any] interface {
 	Next() bool

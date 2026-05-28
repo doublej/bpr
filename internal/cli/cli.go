@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 
 	"bpr/internal/apperr"
@@ -76,11 +77,22 @@ func (d *Deps) CapNotice(n int) {
 	}
 }
 
+// ExitError signals a specific exit code when the command has already produced
+// its own output (e.g. doctor printing an unhealthy report); fail does not
+// render an error envelope for it.
+type ExitError struct{ Code int }
+
+func (e ExitError) Error() string { return fmt.Sprintf("exit %d", e.Code) }
+
 // fail maps an error to an exit code, rendering structured errors as-is and
 // wrapping anything unexpected as an internal error.
 func fail(out *render.Renderer, err error) int {
 	if err == nil {
 		return 0
+	}
+	var ee ExitError
+	if errors.As(err, &ee) {
+		return ee.Code
 	}
 	var ae *apperr.Error
 	if !errors.As(err, &ae) {

@@ -35,6 +35,15 @@ type Chat struct {
 	Preview  string    `json:"preview,omitempty"`
 }
 
+// Health is Beeper Desktop's server/app status, from the no-auth info endpoint.
+type Health struct {
+	AppName      string `json:"app"`
+	AppVersion   string `json:"appVersion"`
+	ServerStatus string `json:"serverStatus"`
+	Port         int64  `json:"port"`
+	McpEnabled   bool   `json:"mcpEnabled"`
+}
+
 // Message is a single message, addressed by a short MSG- id.
 type Message struct {
 	ID        string    `json:"id"`

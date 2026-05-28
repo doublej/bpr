@@ -57,6 +57,16 @@ func convertAccount(s *ids.Store, a beeperdesktopapi.Account) domain.Account {
 	}
 }
 
+func convertHealth(r beeperdesktopapi.InfoGetResponse) domain.Health {
+	return domain.Health{
+		AppName:      r.App.Name,
+		AppVersion:   r.App.Version,
+		ServerStatus: r.Server.Status,
+		Port:         r.Server.Port,
+		McpEnabled:   r.Server.McpEnabled,
+	}
+}
+
 func convertUser(s *ids.Store, u shared.User) domain.User {
 	name := u.FullName
 	if name == "" {
