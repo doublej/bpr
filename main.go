@@ -18,6 +18,7 @@ import (
 	"bpr/internal/command/pick"
 	"bpr/internal/command/send"
 	"bpr/internal/command/takeout"
+	"bpr/internal/command/upgrade"
 )
 
 func main() { os.Exit(cli.Main(os.Args[1:], registry())) }
@@ -37,6 +38,7 @@ func registry() *cli.Registry {
 	reg.Add(contacts.New())
 	reg.Add(doctor.New())
 	reg.Add(config.New())
+	reg.Add(upgrade.New())
 	reg.Add(agent.New())
 	return reg
 }
