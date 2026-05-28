@@ -10,6 +10,7 @@ import (
 	"bpr/internal/beeper"
 	"bpr/internal/ids"
 	"bpr/internal/render"
+	"bpr/internal/settings"
 )
 
 const defaultLimit = 20
@@ -25,19 +26,17 @@ type Deps struct {
 	Account string // resolved raw account id; "" = all accounts
 }
 
-// Main parses globals, builds deps, dispatches to a command, and maps the
-// returned error to a process exit code.
+// Main parses globals, merges saved defaults, builds deps, dispatches, and maps
+// the returned error to a process exit code.
 func Main(args []string, reg *Registry) int {
 	g := parseGlobals(args)
+	cfg := settings.Load()
 	store := ids.Open()
 	defer func() { _ = store.Flush() }()
 
-	verb := ""
-	if len(g.Rest) > 0 {
-		verb = g.Rest[0]
-	}
+	verb := first(g.Rest)
 	cmd, known := reg.Get(verb)
-	out := render.New(render.ResolveMode(g.JSON, render.IsTTY(), known && isArtifact(cmd)))
+	out := render.New(mode(g.JSON, cfg.Format, render.IsTTY(), known && isArtifact(cmd)))
 	out.Fields = g.Fields
 
 	if verb == "" || isHelp(verb) {
@@ -48,17 +47,44 @@ func Main(args []string, reg *Registry) int {
 		out.Fail(unknownCommand(reg, verb))
 		return 2
 	}
-	d := &Deps{
-		Client: beeper.Open(loadConfig(), store),
-		IDs:    store, Out: out, Reg: reg, Quiet: g.Quiet,
-		Limit: resolveLimit(g.Limit), Account: store.Resolve(g.Account),
+	return fail(out, cmd.Run(context.Background(), deps(store, out, reg, g, cfg), g.Rest[1:]))
+}
+
+func first(xs []string) string {
+	if len(xs) > 0 {
+		return xs[0]
 	}
-	return fail(out, cmd.Run(context.Background(), d, g.Rest[1:]))
+	return ""
 }
 
 func isHelp(s string) bool { return s == "-h" || s == "--help" || s == "help" }
 
-func loadConfig() beeper.Config {
+// mode folds a saved format default into the once-only mode resolution: an
+// explicit --json (or format "json") forces JSON; "md" (or a raw artifact) forces Human.
+func mode(flagJSON bool, format string, isTTY, raw bool) render.Mode {
+	return render.ResolveMode(flagJSON || format == "json", isTTY, raw || format == "md")
+}
+
+// deps assembles dependencies, letting flags override saved defaults.
+func deps(store *ids.Store, out *render.Renderer, reg *Registry, g Globals, cfg settings.Config) *Deps {
+	limit := g.Limit
+	if limit <= 0 {
+		limit = cfg.Limit
+	}
+	return &Deps{
+		Client: beeper.Open(beeperEnv(), store), IDs: store, Out: out, Reg: reg, Quiet: g.Quiet,
+		Limit: resolveLimit(limit), Account: store.Resolve(orElse(g.Account, cfg.Account)),
+	}
+}
+
+func orElse(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+func beeperEnv() beeper.Config {
 	return beeper.Config{Token: os.Getenv("BEEPER_ACCESS_TOKEN"), BaseURL: os.Getenv("BEEPER_BASE_URL")}
 }
 

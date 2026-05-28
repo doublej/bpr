@@ -39,6 +39,18 @@ func TestResolveLimitDefaults(t *testing.T) {
 	}
 }
 
+func TestModeFoldsConfigFormat(t *testing.T) {
+	if mode(false, "json", true, false) != render.JSON {
+		t.Error("format json should force JSON even on a TTY")
+	}
+	if mode(false, "md", false, false) != render.Human {
+		t.Error("format md should force Human even when piped")
+	}
+	if mode(true, "md", true, false) != render.JSON {
+		t.Error("explicit --json should win over format md")
+	}
+}
+
 func TestNearestSuggestsClosestCommand(t *testing.T) {
 	reg := NewRegistry()
 	reg.Add(stubCmd{name: "chats"})
