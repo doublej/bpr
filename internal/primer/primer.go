@@ -44,6 +44,7 @@ const purpose = "Read and search Beeper chats and messages from the command line
 
 const idScheme = "Entities use short, stable ids: CHT- chat, MSG- message, ACC- account, USR- user. " +
 	"An id printed by one command can be passed straight back to the next and survives re-query. " +
+	"The most recent list/search is also addressable positionally as @1..@N and @last. " +
 	"Raw Beeper ids are also accepted as input."
 
 const outputContract = "Dense tables on a TTY; JSON when piped or with --json. stdout is data, stderr is notices. " +
@@ -54,6 +55,7 @@ var globals = []string{
 	"--limit N     cap rows (default 20)",
 	"--account ID  scope to one account (ACC- id; default all)",
 	"--fields a,b  project JSON output to these fields",
+	"--out FILE    write results to FILE (.jsonl = one per line) and print the path",
 	"-q            suppress stderr notices",
 }
 
@@ -65,6 +67,7 @@ var searchSyntax = []string{
 	"after:<when> · before:<when>           — time window",
 	"<when> is 2026-01-01, an RFC3339 time, or a relative offset 7d/2w/12h",
 	"bare words are literal text; all filtering happens server-side",
+	"--rank re-orders messages search by relevance to your words (mechanical)",
 }
 
 var workflow = []string{
@@ -73,7 +76,10 @@ var workflow = []string{
 	"bpr chats stale [--days N] — surface chats that have gone quiet",
 	`bpr messages search "<text> from:me has:media after:7d" — filtered search`,
 	"bpr messages list <CHT-id> / bpr messages get <id> — read or inspect in full",
+	"reuse results by position: bpr open @1, bpr messages list @2 (no re-query)",
 	"bpr count messages|chats <query> — how many match, without fetching bodies",
+	"bpr send <chat> <text> — reply, prints only the new id (add --dry-run to preview)",
+	"bpr takeout <chat> --out chat.md — export a full transcript to a file",
 	"bpr contacts list --account <ACC-id> — look up people on an account",
 }
 
@@ -81,6 +87,7 @@ var guards = []string{
 	"Use only the commands listed here; do not invent flags.",
 	"Pipe to capture JSON (e.g. bpr chats list | jq) and check the exit code before trusting output.",
 	"Set BEEPER_ACCESS_TOKEN before read commands; run bpr doctor to verify connectivity.",
+	"send writes to a real chat — preview with --dry-run; it prints only the new message id.",
 	"Save repeated flags with bpr config set limit|account|format <value>.",
 }
 

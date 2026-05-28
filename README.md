@@ -30,13 +30,18 @@ bin/bpr chats list | jq       # auto-JSON on pipe
 | `bpr chats list` · `chats search <q>` · `chats get <id>` · `chats stale [--days N]` | list / search / inspect / find quiet chats |
 | `bpr messages list <chat>` · `messages search <q>` · `messages get <id>` | list / search (with filters) / inspect messages |
 | `bpr count messages <q>` · `count chats <q>` | how many match — a bare number, no bodies fetched |
+| `bpr open @1` · `open @last` | re-expand a saved result ref into its full record |
+| `bpr send <chat> <text>` | send a message (prints only the new id; `--dry-run` to preview) |
+| `bpr takeout <chat> --out chat.md` | export a chat's full history to a Markdown file |
+| `bpr pick chats [q]` · `pick messages <chat>` | choose an id via fzf (interactive) or a plain list (agent) |
 | `bpr accounts list` · `contacts list --account <id>` | accounts / per-account contacts |
 | `bpr config set <key> <value>` | save defaults (limit, account, format) |
-| `bpr version` | print the version |
+| `bpr upgrade` · `bpr version` | how to update / print the version |
 
-Global flags (accepted anywhere on the line): `--json`, `--limit N`, `--account <id>`, `--fields a,b`, `-q`.
+Global flags (accepted anywhere on the line): `--json`, `--limit N`, `--account <id>`, `--fields a,b`, `--out <file>`, `-q`.
 IDs are short and stable (`CHT-`, `MSG-`, `ACC-`, `USR-`) and can be passed
-straight back into the next command.
+straight back into the next command. The most recent list/search is also
+addressable positionally as `@1`..`@N` and `@last`.
 
 `search` and `count` accept a compact query syntax mixed with literal words —
 `from:me`, `has:media|image|video|link|file`, `is:group|single`, and
