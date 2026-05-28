@@ -12,9 +12,10 @@ import (
 // Renderer emits data to Out and diagnostics to Diag. stdout stays a clean
 // payload so piped output is parseable; notices and errors go to stderr.
 type Renderer struct {
-	Mode Mode
-	Out  io.Writer
-	Diag io.Writer
+	Mode   Mode
+	Out    io.Writer
+	Diag   io.Writer
+	Fields []string // when set, JSON output is projected to these keys
 }
 
 // New builds a Renderer writing to stdout/stderr.
@@ -28,7 +29,7 @@ func (r *Renderer) JSONMode() bool { return r.Mode == JSON }
 // Emit writes machine JSON when in JSON mode, else the prepared human string.
 func (r *Renderer) Emit(human string, machine any) error {
 	if r.Mode == JSON {
-		return r.writeJSON(machine)
+		return r.writeJSON(project(machine, r.Fields))
 	}
 	_, err := io.WriteString(r.Out, human)
 	return err

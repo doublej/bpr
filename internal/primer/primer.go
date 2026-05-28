@@ -49,9 +49,11 @@ const outputContract = "Dense tables on a TTY; JSON when piped or with --json. s
 	"On failure, JSON mode prints {\"error\":{code,message,hint,category,retryable,suggestion}} to stdout and exits non-zero."
 
 var globals = []string{
-	"--json    force JSON (otherwise auto-on when stdout is piped)",
-	"--limit N cap rows (default 20)",
-	"-q        suppress stderr notices",
+	"--json        force JSON (otherwise auto-on when stdout is piped)",
+	"--limit N     cap rows (default 20)",
+	"--account ID  scope to one account (ACC- id; default all)",
+	"--fields a,b  project JSON output to these fields",
+	"-q            suppress stderr notices",
 }
 
 var workflow = []string{

@@ -37,6 +37,7 @@ func Main(args []string, reg *Registry) int {
 	}
 	cmd, known := reg.Get(verb)
 	out := render.New(render.ResolveMode(g.JSON, render.IsTTY(), known && isArtifact(cmd)))
+	out.Fields = g.Fields
 
 	if verb == "" || isHelp(verb) {
 		printHelp(reg, out)
@@ -48,7 +49,8 @@ func Main(args []string, reg *Registry) int {
 	}
 	d := &Deps{
 		Client: beeper.Open(loadConfig(), store),
-		IDs:    store, Out: out, Reg: reg, Quiet: g.Quiet, Limit: resolveLimit(g.Limit),
+		IDs:    store, Out: out, Reg: reg, Quiet: g.Quiet,
+		Limit: resolveLimit(g.Limit), Account: store.Resolve(g.Account),
 	}
 	return fail(out, cmd.Run(context.Background(), d, g.Rest[1:]))
 }

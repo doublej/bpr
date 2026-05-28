@@ -60,6 +60,16 @@ func TestFailJSONGoesToStdoutHumanToStderr(t *testing.T) {
 	}
 }
 
+func TestEmitProjectsFields(t *testing.T) {
+	r, out, _ := newBuf(JSON)
+	r.Fields = []string{"id"}
+	_ = r.Emit("h", []map[string]any{{"id": "X", "title": "hide-me"}})
+	s := out.String()
+	if !strings.Contains(s, `"id": "X"`) || strings.Contains(s, "hide-me") {
+		t.Errorf("projection should keep id and drop title: %q", s)
+	}
+}
+
 func TestTableIsDenseAndAligned(t *testing.T) {
 	got := Table([]string{"ID", "TITLE"}, [][]string{{"CHT-1", "hi"}, {"CHT-22", "yo"}})
 	if strings.ContainsAny(got, "│─┼") {

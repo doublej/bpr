@@ -20,6 +20,16 @@ func TestParseGlobalsPullsFlagsFromAnywhere(t *testing.T) {
 	}
 }
 
+func TestParseGlobalsFieldsAndAccount(t *testing.T) {
+	g := parseGlobals([]string{"chats", "list", "--fields", "id,title", "--account=ACC-1"})
+	if g.Account != "ACC-1" {
+		t.Errorf("account = %q, want ACC-1", g.Account)
+	}
+	if len(g.Fields) != 2 || g.Fields[0] != "id" || g.Fields[1] != "title" {
+		t.Errorf("fields = %v, want [id title]", g.Fields)
+	}
+}
+
 func TestResolveLimitDefaults(t *testing.T) {
 	if resolveLimit(-1) != defaultLimit || resolveLimit(0) != defaultLimit {
 		t.Error("unset limit should fall back to default")
