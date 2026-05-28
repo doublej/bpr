@@ -11,6 +11,7 @@ func (d Data) Markdown() string {
 	fmt.Fprintf(&b, "# %s v%s\n\n%s\n\n", d.Name, d.Version, d.Purpose)
 	section(&b, "Commands", d.commandLines())
 	section(&b, "Global flags", d.Globals)
+	section(&b, "Search syntax", d.Search)
 	fmt.Fprintf(&b, "## IDs\n%s\n\n", d.IDScheme)
 	fmt.Fprintf(&b, "## Output\n%s\n\n", d.Output)
 	section(&b, "Error codes", d.errorLines())

@@ -27,8 +27,9 @@ bin/bpr chats list | jq       # auto-JSON on pipe
 |---------|-------------|
 | `bpr prime` | print the full agent contract (commands, ids, output, errors) |
 | `bpr doctor` | check token, connectivity, and account health (exit 1 if unhealthy) |
-| `bpr chats list` · `chats search <q>` · `chats get <id>` | list / search / inspect chats |
-| `bpr messages list <chat>` · `messages search <q>` · `messages get <id>` | list / search / inspect messages |
+| `bpr chats list` · `chats search <q>` · `chats get <id>` · `chats stale [--days N]` | list / search / inspect / find quiet chats |
+| `bpr messages list <chat>` · `messages search <q>` · `messages get <id>` | list / search (with filters) / inspect messages |
+| `bpr count messages <q>` · `count chats <q>` | how many match — a bare number, no bodies fetched |
 | `bpr accounts list` · `contacts list --account <id>` | accounts / per-account contacts |
 | `bpr config set <key> <value>` | save defaults (limit, account, format) |
 | `bpr version` | print the version |
@@ -36,6 +37,11 @@ bin/bpr chats list | jq       # auto-JSON on pipe
 Global flags (accepted anywhere on the line): `--json`, `--limit N`, `--account <id>`, `--fields a,b`, `-q`.
 IDs are short and stable (`CHT-`, `MSG-`, `ACC-`, `USR-`) and can be passed
 straight back into the next command.
+
+`search` and `count` accept a compact query syntax mixed with literal words —
+`from:me`, `has:media|image|video|link|file`, `is:group|single`, and
+`after:`/`before:` taking `2026-01-01`, an RFC3339 time, or a relative offset
+(`7d`/`2w`/`12h`). Example: `bpr messages search "dinner from:me has:image after:7d"`.
 
 ## Development
 

@@ -12,10 +12,11 @@ A Beeper Desktop CLI designed for LLM agents. It wraps the official Go SDK (`git
 main.go                  # thin: main() → cli.Main(os.Args[1:], registry()) → exit code
 internal/
   cli/                   # composition root: globals pre-parse, registry, dispatch, help, error→exit
-  command/<group>/       # one verb-group per dir (chats, messages, accounts, contacts, doctor, config, agent, meta); 2nd-level dispatch on args[0]
+  command/<group>/       # one verb-group per dir (chats, messages, count, accounts, contacts, doctor, config, agent, meta); 2nd-level dispatch on args[0]
   beeper/                # THE SDK adapter — the only package importing the SDK; + beepertest fake
   domain/                # bpr's own flat models — zero SDK imports
   ids/                   # short stable ids (CHT-/MSG-/ACC-/USR-) + Matrix strip + persistent short→raw store
+  query/                 # compact search syntax (from:/has:/is:/after:/before:) → Spec; zero SDK imports
   render/                # adaptive output: dense tables (TTY) vs JSON (piped), structured errors
   primer/                # the `prime` agent contract (Markdown + JSON)
   apperr/                # structured code/message/hint/category/retryable errors

@@ -31,6 +31,7 @@ type Data struct {
 	Purpose  string    `json:"purpose"`
 	Commands []Command `json:"commands"`
 	Globals  []string  `json:"globals"`
+	Search   []string  `json:"searchSyntax"`
 	IDScheme string    `json:"idScheme"`
 	Output   string    `json:"outputContract"`
 	Errors   []ErrCode `json:"errorCodes"`
@@ -56,11 +57,23 @@ var globals = []string{
 	"-q            suppress stderr notices",
 }
 
+var searchSyntax = []string{
+	"messages search and count accept filters mixed with literal words:",
+	"from:me | from:others | from:<USR-id>  — sender",
+	"has:media|image|video|link|file        — attachment type (repeatable)",
+	"is:group | is:single                   — chat type",
+	"after:<when> · before:<when>           — time window",
+	"<when> is 2026-01-01, an RFC3339 time, or a relative offset 7d/2w/12h",
+	"bare words are literal text; all filtering happens server-side",
+}
+
 var workflow = []string{
 	"bpr doctor — confirm token, connectivity, and connected accounts",
 	"bpr chats list / bpr chats search <q> — find a chat, note its CHT- id",
-	"bpr messages list <CHT-id> / bpr messages search <q> — read or find messages",
-	"bpr chats get <id> / bpr messages get <id> — inspect one in full",
+	"bpr chats stale [--days N] — surface chats that have gone quiet",
+	`bpr messages search "<text> from:me has:media after:7d" — filtered search`,
+	"bpr messages list <CHT-id> / bpr messages get <id> — read or inspect in full",
+	"bpr count messages|chats <query> — how many match, without fetching bodies",
 	"bpr contacts list --account <ACC-id> — look up people on an account",
 }
 
@@ -76,7 +89,7 @@ var guards = []string{
 func New(version string, cmds []Command, env Env) Data {
 	return Data{
 		Name: "bpr", Version: version, Purpose: purpose, Commands: cmds, Globals: globals,
-		IDScheme: idScheme, Output: outputContract, Errors: errorCodes(),
+		Search: searchSyntax, IDScheme: idScheme, Output: outputContract, Errors: errorCodes(),
 		Workflow: workflow, Guards: guards, Env: env,
 	}
 }
