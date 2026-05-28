@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/apperr"
 )
 
 // sender normalizes the from: value. "me"/"others" are passed through literally;

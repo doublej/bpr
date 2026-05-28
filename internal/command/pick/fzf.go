@@ -5,8 +5,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"bpr/internal/apperr"
-	"bpr/internal/cli"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/cli"
 )
 
 func fzfAvailable() bool {

@@ -6,7 +6,7 @@ package upgrade
 import (
 	"context"
 
-	"bpr/internal/cli"
+	"github.com/doublej/bpr/internal/cli"
 )
 
 type command struct{}

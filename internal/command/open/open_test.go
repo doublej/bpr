@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"bpr/internal/beeper/beepertest"
-	"bpr/internal/cli"
-	"bpr/internal/command/chats"
-	"bpr/internal/domain"
-	"bpr/internal/ids"
-	"bpr/internal/render"
-	"bpr/internal/session"
+	"github.com/doublej/bpr/internal/beeper/beepertest"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/command/chats"
+	"github.com/doublej/bpr/internal/domain"
+	"github.com/doublej/bpr/internal/ids"
+	"github.com/doublej/bpr/internal/render"
+	"github.com/doublej/bpr/internal/session"
 )
 
 func TestOpenRefForwardsToChatsGet(t *testing.T) {

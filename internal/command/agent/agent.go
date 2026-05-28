@@ -5,9 +5,9 @@ package agent
 import (
 	"context"
 
-	"bpr/internal/cli"
-	"bpr/internal/command/meta"
-	"bpr/internal/primer"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/command/meta"
+	"github.com/doublej/bpr/internal/primer"
 )
 
 type command struct{}

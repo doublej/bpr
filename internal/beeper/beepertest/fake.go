@@ -5,9 +5,9 @@ package beepertest
 import (
 	"context"
 
-	"bpr/internal/apperr"
-	"bpr/internal/beeper"
-	"bpr/internal/domain"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/beeper"
+	"github.com/doublej/bpr/internal/domain"
 )
 
 // Fake is a scriptable beeper.Client. Set the slices, then drive a command.

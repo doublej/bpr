@@ -5,12 +5,12 @@ package messages
 import (
 	"context"
 
-	"bpr/internal/apperr"
-	"bpr/internal/beeper"
-	"bpr/internal/cli"
-	"bpr/internal/domain"
-	"bpr/internal/query"
-	"bpr/internal/render"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/beeper"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/domain"
+	"github.com/doublej/bpr/internal/query"
+	"github.com/doublej/bpr/internal/render"
 )
 
 type command struct{}

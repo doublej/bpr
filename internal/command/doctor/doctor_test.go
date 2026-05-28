@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"bpr/internal/beeper/beepertest"
-	"bpr/internal/cli"
-	"bpr/internal/domain"
-	"bpr/internal/render"
+	"github.com/doublej/bpr/internal/beeper/beepertest"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/domain"
+	"github.com/doublej/bpr/internal/render"
 )
 
 func deps(fake *beepertest.Fake) (*cli.Deps, *bytes.Buffer) {

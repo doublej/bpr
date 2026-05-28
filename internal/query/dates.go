@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/apperr"
 )
 
 // parseDate accepts a relative offset into the past ("7d", "2w", "12h"), an ISO

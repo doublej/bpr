@@ -9,8 +9,8 @@ import (
 	"os"
 	"strings"
 
-	"bpr/internal/cli"
-	"bpr/internal/domain"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/domain"
 )
 
 type check struct {

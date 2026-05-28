@@ -8,7 +8,7 @@ import (
 	"context"
 	"time"
 
-	"bpr/internal/domain"
+	"github.com/doublej/bpr/internal/domain"
 )
 
 // Client is the capability surface bpr needs, expressed entirely in domain

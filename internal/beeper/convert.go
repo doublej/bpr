@@ -4,8 +4,8 @@ import (
 	beeperdesktopapi "github.com/beeper/desktop-api-go/v5"
 	"github.com/beeper/desktop-api-go/v5/shared"
 
-	"bpr/internal/domain"
-	"bpr/internal/ids"
+	"github.com/doublej/bpr/internal/domain"
+	"github.com/doublej/bpr/internal/ids"
 )
 
 func convertChat(s *ids.Store, c beeperdesktopapi.Chat) domain.Chat {

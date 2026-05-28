@@ -8,9 +8,9 @@ import (
 	"github.com/beeper/desktop-api-go/v5/option"
 	"github.com/beeper/desktop-api-go/v5/shared"
 
-	"bpr/internal/apperr"
-	"bpr/internal/domain"
-	"bpr/internal/ids"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/domain"
+	"github.com/doublej/bpr/internal/ids"
 )
 
 type adapter struct {

@@ -1,4 +1,4 @@
-module bpr
+module github.com/doublej/bpr
 
 go 1.24
 

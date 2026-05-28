@@ -4,7 +4,7 @@ package meta
 import (
 	"context"
 
-	"bpr/internal/cli"
+	"github.com/doublej/bpr/internal/cli"
 )
 
 // Version is bpr's release version.

@@ -7,9 +7,9 @@ import (
 	"sort"
 	"time"
 
-	"bpr/internal/apperr"
-	"bpr/internal/beeper"
-	"bpr/internal/cli"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/beeper"
+	"github.com/doublej/bpr/internal/cli"
 )
 
 // runStale lists chats with no activity for at least --days days (default 30),

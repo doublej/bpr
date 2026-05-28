@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/apperr"
 )
 
 // Renderer emits data to Out and diagnostics to Diag. stdout stays a clean

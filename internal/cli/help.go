@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"bpr/internal/apperr"
-	"bpr/internal/render"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/render"
 )
 
 // printHelp lists every command with a one-line description and points at prime

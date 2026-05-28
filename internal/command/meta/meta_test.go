@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"bpr/internal/cli"
-	"bpr/internal/render"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/render"
 )
 
 func TestVersionPrintsBareScalar(t *testing.T) {

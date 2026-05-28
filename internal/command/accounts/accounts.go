@@ -4,10 +4,10 @@ package accounts
 import (
 	"context"
 
-	"bpr/internal/apperr"
-	"bpr/internal/cli"
-	"bpr/internal/domain"
-	"bpr/internal/render"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/domain"
+	"github.com/doublej/bpr/internal/render"
 )
 
 type command struct{}

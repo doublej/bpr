@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/apperr"
 )
 
 func TestEmitToFileWritesPathAndContent(t *testing.T) {

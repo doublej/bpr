@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"os"
 
-	"bpr/internal/apperr"
-	"bpr/internal/beeper"
-	"bpr/internal/ids"
-	"bpr/internal/query"
-	"bpr/internal/render"
-	"bpr/internal/session"
-	"bpr/internal/settings"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/beeper"
+	"github.com/doublej/bpr/internal/ids"
+	"github.com/doublej/bpr/internal/query"
+	"github.com/doublej/bpr/internal/render"
+	"github.com/doublej/bpr/internal/session"
+	"github.com/doublej/bpr/internal/settings"
 )
 
 const defaultLimit = 20

@@ -5,8 +5,8 @@ import (
 	"context"
 	"testing"
 
-	"bpr/internal/apperr"
-	"bpr/internal/render"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/render"
 )
 
 func TestParseGlobalsPullsFlagsFromAnywhere(t *testing.T) {

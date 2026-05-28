@@ -10,10 +10,10 @@ import (
 	"sort"
 	"strings"
 
-	"bpr/internal/apperr"
-	"bpr/internal/beeper"
-	"bpr/internal/cli"
-	"bpr/internal/domain"
+	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/beeper"
+	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/domain"
 )
 
 type command struct{}
