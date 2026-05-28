@@ -20,6 +20,7 @@ type Client interface {
 	MessagesList(ctx context.Context, chatRawID string, q Query) ([]domain.Message, error)
 	MessagesSearch(ctx context.Context, q Query) ([]domain.Message, error)
 	MessageGet(ctx context.Context, rawID string) (domain.Message, error)
+	MessageSend(ctx context.Context, p SendParams) (domain.Message, error)
 	AccountsList(ctx context.Context) ([]domain.Account, error)
 	ContactsList(ctx context.Context, accountRawID string, q Query) ([]domain.User, error)
 	Info(ctx context.Context) (domain.Health, error)
@@ -38,6 +39,14 @@ type Query struct {
 	ChatType string    // "group" | "single"
 	After    time.Time // results strictly after this time
 	Before   time.Time // results strictly before this time
+}
+
+// SendParams describes a message to send. Chat and ReplyTo are raw ids
+// (ReplyTo "" means a normal, non-reply message).
+type SendParams struct {
+	Chat    string
+	Text    string
+	ReplyTo string
 }
 
 // Config carries connection settings, sourced from the environment by the caller.

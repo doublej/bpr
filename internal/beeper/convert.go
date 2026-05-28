@@ -48,6 +48,15 @@ func convertMessage(s *ids.Store, m shared.Message) domain.Message {
 	}
 }
 
+// convertSent maps the send response (only ids — the body is pending) to a
+// minimal Message so the caller can print the new short id.
+func convertSent(s *ids.Store, r beeperdesktopapi.MessageSendResponse) domain.Message {
+	return domain.Message{
+		ID:   s.Register(ids.Message, r.PendingMessageID),
+		Chat: s.Register(ids.Chat, r.ChatID),
+	}
+}
+
 func convertAccount(s *ids.Store, a beeperdesktopapi.Account) domain.Account {
 	return domain.Account{
 		ID:      s.Register(ids.Account, a.AccountID),

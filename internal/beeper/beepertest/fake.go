@@ -17,8 +17,9 @@ type Fake struct {
 	Accounts  []domain.Account
 	Contacts  []domain.User
 	Health    domain.Health
-	Err       error        // when set, every call returns it
-	LastQuery beeper.Query // records the most recent chat/message query for assertions
+	Err       error             // when set, every call returns it
+	LastQuery beeper.Query      // records the most recent chat/message query for assertions
+	LastSend  beeper.SendParams // records the most recent send for assertions
 }
 
 var _ beeper.Client = (*Fake)(nil)
@@ -77,6 +78,14 @@ func (f *Fake) MessageGet(_ context.Context, id string) (domain.Message, error) 
 		}
 	}
 	return domain.Message{}, notFound("message", id)
+}
+
+func (f *Fake) MessageSend(_ context.Context, p beeper.SendParams) (domain.Message, error) {
+	f.LastSend = p
+	if f.Err != nil {
+		return domain.Message{}, f.Err
+	}
+	return domain.Message{ID: "MSG-new", Chat: p.Chat}, nil
 }
 
 func (f *Fake) AccountsList(_ context.Context) ([]domain.Account, error) {

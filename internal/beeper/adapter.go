@@ -110,6 +110,18 @@ func (a *adapter) MessageGet(ctx context.Context, rawID string) (domain.Message,
 	return convertMessage(a.ids, *m), nil
 }
 
+func (a *adapter) MessageSend(ctx context.Context, p SendParams) (domain.Message, error) {
+	body := beeperdesktopapi.MessageSendParams{Text: beeperdesktopapi.String(p.Text)}
+	if p.ReplyTo != "" {
+		body.ReplyToMessageID = beeperdesktopapi.String(p.ReplyTo)
+	}
+	res, err := a.sdk.Messages.Send(ctx, p.Chat, body)
+	if err != nil {
+		return domain.Message{}, wrap(err)
+	}
+	return convertSent(a.ids, *res), nil
+}
+
 func (a *adapter) AccountsList(ctx context.Context) ([]domain.Account, error) {
 	res, err := a.sdk.Accounts.List(ctx)
 	if err != nil {
