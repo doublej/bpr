@@ -57,9 +57,10 @@ func runList(ctx context.Context, d *cli.Deps, args []string) error {
 }
 
 func runSearch(ctx context.Context, d *cli.Deps, args []string) error {
+	rank, args := pullRank(args)
 	if len(args) == 0 {
 		return apperr.New(apperr.CategoryUser, "USAGE", "messages search needs a query").
-			WithHint("messages search <text> [from:me] [has:media] [after:7d]").
+			WithHint("messages search <text> [from:me] [has:media] [after:7d] [--rank]").
 			WithSuggestion(`bpr messages search "dinner from:me"`)
 	}
 	spec, err := query.Parse(args)
@@ -67,7 +68,43 @@ func runSearch(ctx context.Context, d *cli.Deps, args []string) error {
 		return err
 	}
 	msgs, err := d.Client.MessagesSearch(ctx, d.SearchQuery(spec))
-	return emit(d, msgs, err)
+	if err != nil {
+		return err
+	}
+	if rank && spec.Text != "" {
+		msgs = reorder(msgs, query.RankOrder(spec.Text, texts(msgs)))
+	}
+	return emit(d, msgs, nil)
+}
+
+// pullRank extracts the --rank flag, returning it and the remaining args.
+func pullRank(args []string) (bool, []string) {
+	rank := false
+	rest := args[:0:0]
+	for _, a := range args {
+		if a == "--rank" {
+			rank = true
+			continue
+		}
+		rest = append(rest, a)
+	}
+	return rank, rest
+}
+
+func reorder(msgs []domain.Message, order []int) []domain.Message {
+	out := make([]domain.Message, len(msgs))
+	for i, idx := range order {
+		out[i] = msgs[idx]
+	}
+	return out
+}
+
+func texts(msgs []domain.Message) []string {
+	out := make([]string, len(msgs))
+	for i, m := range msgs {
+		out[i] = m.Text
+	}
+	return out
 }
 
 func runGet(ctx context.Context, d *cli.Deps, args []string) error {

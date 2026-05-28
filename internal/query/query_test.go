@@ -45,6 +45,14 @@ func TestParseAbsoluteDate(t *testing.T) {
 	}
 }
 
+func TestRankOrderByRelevance(t *testing.T) {
+	docs := []string{"the weather is nice", "lunch and dinner plans", "dinner tonight?"}
+	order := RankOrder("dinner plans", docs)
+	if order[0] != 1 { // doc 1 overlaps both query terms → most relevant
+		t.Errorf("order = %v, want index 1 first", order)
+	}
+}
+
 func TestParseRejectsBadValues(t *testing.T) {
 	for _, args := range [][]string{{"has:banana"}, {"is:weird"}, {"after:nope"}} {
 		if _, err := Parse(args); err == nil {

@@ -77,6 +77,20 @@ func TestSearchRemembersResultsAsRefs(t *testing.T) {
 	}
 }
 
+func TestSearchRankReordersByRelevance(t *testing.T) {
+	d, out := deps(render.JSON, &beepertest.Fake{Messages: []domain.Message{
+		{ID: "MSG-far", Text: "totally unrelated text"},
+		{ID: "MSG-near", Text: "dinner plans tonight"},
+	}})
+	if err := New().Run(context.Background(), d, []string{"search", "dinner", "plans", "--rank"}); err != nil {
+		t.Fatal(err)
+	}
+	o := out.String()
+	if strings.Index(o, "MSG-near") > strings.Index(o, "MSG-far") {
+		t.Errorf("--rank should float the relevant message first: %q", o)
+	}
+}
+
 func TestSearchRejectsBadFilter(t *testing.T) {
 	d, _ := deps(render.JSON, &beepertest.Fake{})
 	if err := New().Run(context.Background(), d, []string{"search", "has:banana"}); err == nil {
