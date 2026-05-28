@@ -11,14 +11,26 @@ switches to JSON when piped, structured errors with hints, and a one-shot
 - [Go](https://go.dev/dl/) 1.24+
 - [Beeper Desktop](https://www.beeper.com/) running locally, with `BEEPER_ACCESS_TOKEN` set
 
+## Install
+
+```bash
+go install github.com/doublej/bpr@latest   # puts `bpr` on your PATH
+```
+
+Or grab a prebuilt binary from the [latest release](https://github.com/doublej/bpr/releases/latest), or build from source:
+
+```bash
+git clone https://github.com/doublej/bpr && cd bpr
+just build-release   # → bin/bpr
+```
+
 ## Getting Started
 
 ```bash
-just build-release            # → bin/bpr
 export BEEPER_ACCESS_TOKEN=…   # bpr prime shows whether it is detected
-bin/bpr prime                 # the full agent contract
-bin/bpr chats list            # dense table on a TTY, JSON when piped
-bin/bpr chats list | jq       # auto-JSON on pipe
+bpr prime                      # the full agent contract
+bpr chats list                 # dense table on a TTY, JSON when piped
+bpr chats list | jq            # auto-JSON on pipe
 ```
 
 ## Commands

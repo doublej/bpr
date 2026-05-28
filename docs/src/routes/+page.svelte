@@ -1,6 +1,6 @@
 <script lang="ts">
-  const repoUrl = 'https://github.com/jurrejan/bpr';
-  const installCommand = 'git clone https://github.com/jurrejan/bpr.git && cd bpr && just build-release';
+  const repoUrl = 'https://github.com/doublej/bpr';
+  const installCommand = 'go install github.com/doublej/bpr@latest';
 
   const features = [
     {
@@ -37,11 +37,6 @@
 
   const steps = [
     {
-      title: 'Build the binary',
-      description: 'Compile a stripped release binary into bin/bpr. Requires Go 1.24+.',
-      code: 'just build-release'
-    },
-    {
       title: 'Set your token',
       description:
         'Beeper Desktop must be running locally. bpr prime shows whether the token is detected.',
@@ -50,12 +45,12 @@
     {
       title: 'Prime the agent',
       description: 'Print the full agent contract — the one call an agent makes before anything else.',
-      code: 'bin/bpr prime'
+      code: 'bpr prime'
     },
     {
       title: 'List your chats',
       description: 'Dense table on a TTY, JSON when piped. Pipe to jq for machine output.',
-      code: 'bin/bpr chats list | jq'
+      code: 'bpr chats list | jq'
     }
   ];
 
@@ -83,7 +78,7 @@
   <section class="install">
     <div class="container">
       <div class="install-inner">
-        <p class="install-label">Install from source</p>
+        <p class="install-label">Install</p>
         <div class="install-box">
           <code><span class="prompt" aria-hidden="true">$</span>{installCommand}</code>
           <button onclick={copyInstall} aria-label="Copy install command">
