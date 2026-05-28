@@ -21,7 +21,9 @@ func New() cli.Command { return command{} }
 
 func (command) Name() string    { return "chats" }
 func (command) Summary() string { return "list, search, and inspect chats" }
-func (command) Usage() string   { return "chats list | chats search <q> | chats get <id>" }
+func (command) Usage() string {
+	return "chats list | chats search <q> | chats get <id> | chats stale [--days N]"
+}
 
 func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 	if len(args) == 0 {
@@ -34,6 +36,8 @@ func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 		return runSearch(ctx, d, args[1:])
 	case "get":
 		return runGet(ctx, d, args[1:])
+	case "stale":
+		return runStale(ctx, d, args[1:])
 	default:
 		return usage()
 	}
@@ -46,7 +50,8 @@ func runList(ctx context.Context, d *cli.Deps) error {
 
 func usage() error {
 	return apperr.New(apperr.CategoryUser, "USAGE", "unknown chats subcommand").
-		WithHint("chats list | chats search <q> | chats get <id>").WithSuggestion("bpr chats list")
+		WithHint("chats list | chats search <q> | chats get <id> | chats stale [--days N]").
+		WithSuggestion("bpr chats list")
 }
 
 func runSearch(ctx context.Context, d *cli.Deps, args []string) error {

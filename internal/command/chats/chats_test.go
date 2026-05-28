@@ -5,6 +5,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"bpr/internal/beeper/beepertest"
 	"bpr/internal/cli"
@@ -55,6 +56,31 @@ func TestSearchWithoutQueryErrors(t *testing.T) {
 	d, _ := deps(render.JSON, &beepertest.Fake{})
 	if err := New().Run(context.Background(), d, []string{"search"}); err == nil {
 		t.Fatal("want a usage error when query is missing")
+	}
+}
+
+func TestStaleSortsOldestFirstWithCutoff(t *testing.T) {
+	old := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	newer := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+	fake := &beepertest.Fake{Chats: []domain.Chat{
+		{ID: "CHT-new", Activity: newer}, {ID: "CHT-old", Activity: old},
+	}}
+	d, out := deps(render.Human, fake)
+	if err := New().Run(context.Background(), d, []string{"stale", "--days", "10"}); err != nil {
+		t.Fatal(err)
+	}
+	if o := out.String(); strings.Index(o, "CHT-old") > strings.Index(o, "CHT-new") {
+		t.Errorf("stale should list oldest first: %q", o)
+	}
+	if fake.LastQuery.Before.IsZero() {
+		t.Error("stale must set a Before cutoff")
+	}
+}
+
+func TestStaleRejectsBadDays(t *testing.T) {
+	d, _ := deps(render.JSON, &beepertest.Fake{})
+	if err := New().Run(context.Background(), d, []string{"stale", "--days", "soon"}); err == nil {
+		t.Fatal("want error on non-numeric --days")
 	}
 }
 
