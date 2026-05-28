@@ -57,16 +57,18 @@ var globals = []string{
 }
 
 var workflow = []string{
-	"bpr accounts list — confirm a connected account",
-	"bpr chats list — find a chat, note its CHT- id",
-	"bpr messages list <CHT-id> — read recent messages",
+	"bpr doctor — confirm token, connectivity, and connected accounts",
+	"bpr chats list / bpr chats search <q> — find a chat, note its CHT- id",
+	"bpr messages list <CHT-id> / bpr messages search <q> — read or find messages",
 	"bpr chats get <id> / bpr messages get <id> — inspect one in full",
+	"bpr contacts list --account <ACC-id> — look up people on an account",
 }
 
 var guards = []string{
 	"Use only the commands listed here; do not invent flags.",
 	"Pipe to capture JSON (e.g. bpr chats list | jq) and check the exit code before trusting output.",
-	"Set BEEPER_ACCESS_TOKEN before read commands; bpr prime shows whether it is detected.",
+	"Set BEEPER_ACCESS_TOKEN before read commands; run bpr doctor to verify connectivity.",
+	"Save repeated flags with bpr config set limit|account|format <value>.",
 }
 
 // New assembles the contract from the live command list and detected env plus

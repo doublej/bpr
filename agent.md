@@ -31,7 +31,7 @@ Use `just` as the task runner:
 ```
 main.go              # thin entry: builds the registry, calls cli.Main
 internal/cli/        # dispatch, global flags, help, error→exit
-internal/command/    # one package per verb-group (chats, messages, accounts, agent, meta)
+internal/command/    # one package per verb-group (chats, messages, accounts, contacts, doctor, config, agent, meta)
 internal/beeper/     # SDK adapter (only SDK importer) + beepertest fake
 internal/...         # domain, ids, render, primer, apperr (see CLAUDE.md)
 go.mod / Justfile    # module config / task runner

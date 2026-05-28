@@ -26,12 +26,14 @@ bin/bpr chats list | jq       # auto-JSON on pipe
 | Command | Description |
 |---------|-------------|
 | `bpr prime` | print the full agent contract (commands, ids, output, errors) |
-| `bpr chats list` · `chats get <id>` | list / inspect chats |
-| `bpr messages list <chat>` · `messages get <id>` | list / inspect messages |
-| `bpr accounts list` | list connected accounts |
+| `bpr doctor` | check token, connectivity, and account health (exit 1 if unhealthy) |
+| `bpr chats list` · `chats search <q>` · `chats get <id>` | list / search / inspect chats |
+| `bpr messages list <chat>` · `messages search <q>` · `messages get <id>` | list / search / inspect messages |
+| `bpr accounts list` · `contacts list --account <id>` | accounts / per-account contacts |
+| `bpr config set <key> <value>` | save defaults (limit, account, format) |
 | `bpr version` | print the version |
 
-Global flags (accepted anywhere on the line): `--json`, `--limit N`, `-q`.
+Global flags (accepted anywhere on the line): `--json`, `--limit N`, `--account <id>`, `--fields a,b`, `-q`.
 IDs are short and stable (`CHT-`, `MSG-`, `ACC-`, `USR-`) and can be passed
 straight back into the next command.
 
