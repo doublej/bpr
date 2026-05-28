@@ -4,12 +4,12 @@ package messages
 
 import (
 	"context"
-	"strings"
 
 	"bpr/internal/apperr"
 	"bpr/internal/beeper"
 	"bpr/internal/cli"
 	"bpr/internal/domain"
+	"bpr/internal/query"
 	"bpr/internal/render"
 )
 
@@ -59,10 +59,14 @@ func runList(ctx context.Context, d *cli.Deps, args []string) error {
 func runSearch(ctx context.Context, d *cli.Deps, args []string) error {
 	if len(args) == 0 {
 		return apperr.New(apperr.CategoryUser, "USAGE", "messages search needs a query").
-			WithHint("messages search <text>").WithSuggestion("bpr messages search hello")
+			WithHint("messages search <text> [from:me] [has:media] [after:7d]").
+			WithSuggestion(`bpr messages search "dinner from:me"`)
 	}
-	q := beeper.Query{Text: strings.Join(args, " "), Account: d.Account, Limit: d.Limit}
-	msgs, err := d.Client.MessagesSearch(ctx, q)
+	spec, err := query.Parse(args)
+	if err != nil {
+		return err
+	}
+	msgs, err := d.Client.MessagesSearch(ctx, d.SearchQuery(spec))
 	return emit(d, msgs, err)
 }
 

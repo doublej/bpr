@@ -44,6 +44,29 @@ func TestSearchRendersResults(t *testing.T) {
 	}
 }
 
+func TestSearchParsesFiltersIntoQuery(t *testing.T) {
+	fake := &beepertest.Fake{}
+	d, _ := deps(render.Human, fake)
+	args := []string{"search", "dinner", "from:me", "has:media", "after:2026-01-01"}
+	if err := New().Run(context.Background(), d, args); err != nil {
+		t.Fatal(err)
+	}
+	q := fake.LastQuery
+	if q.Text != "dinner" || q.Sender != "me" {
+		t.Errorf("text/sender: got %q/%q", q.Text, q.Sender)
+	}
+	if len(q.Media) != 1 || q.Media[0] != "any" || q.After.IsZero() {
+		t.Errorf("media/after: got %v / %v", q.Media, q.After)
+	}
+}
+
+func TestSearchRejectsBadFilter(t *testing.T) {
+	d, _ := deps(render.JSON, &beepertest.Fake{})
+	if err := New().Run(context.Background(), d, []string{"search", "has:banana"}); err == nil {
+		t.Fatal("want error on invalid filter value")
+	}
+}
+
 func TestListWithoutChatErrors(t *testing.T) {
 	d, _ := deps(render.JSON, &beepertest.Fake{})
 	if err := New().Run(context.Background(), d, []string{"list"}); err == nil {
