@@ -16,6 +16,7 @@ import (
 	"bpr/internal/command/meta"
 	"bpr/internal/command/open"
 	"bpr/internal/command/send"
+	"bpr/internal/command/takeout"
 )
 
 func main() { os.Exit(cli.Main(os.Args[1:], registry())) }
@@ -29,6 +30,7 @@ func registry() *cli.Registry {
 	reg.Add(count.New())
 	reg.Add(open.New())
 	reg.Add(send.New())
+	reg.Add(takeout.New())
 	reg.Add(accounts.New())
 	reg.Add(contacts.New())
 	reg.Add(doctor.New())
