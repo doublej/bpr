@@ -82,11 +82,14 @@
 <main>
   <section class="install">
     <div class="container">
-      <div class="install-box">
-        <code>{installCommand}</code>
-        <button onclick={copyInstall} aria-label="Copy install command">
-          {copied ? 'Copied' : 'Copy'}
-        </button>
+      <div class="install-inner">
+        <p class="install-label">Install from source</p>
+        <div class="install-box">
+          <code><span class="prompt" aria-hidden="true">$</span>{installCommand}</code>
+          <button onclick={copyInstall} aria-label="Copy install command">
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -167,24 +170,42 @@
     opacity: 0;
   }
 
-  .install-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 12px 12px 18px;
+  .install-inner {
     max-width: 720px;
     margin: 0 auto;
   }
 
+  .install-label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+  }
+
+  .install-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 14px 14px 18px;
+  }
+
   .install-box code {
     flex: 1;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
     color: var(--text-primary);
-    overflow-x: auto;
-    white-space: nowrap;
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding-top: 5px;
+  }
+
+  .install-box .prompt {
+    color: var(--text-tertiary);
+    user-select: none;
+    margin-right: 0.5ch;
   }
 
   .install-box button {
@@ -290,7 +311,7 @@
 
   footer .dot {
     margin: 0 8px;
-    color: var(--border);
+    color: var(--text-tertiary);
   }
 
   @media (max-width: 1000px) {
