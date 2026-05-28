@@ -6,6 +6,7 @@ package beeper
 
 import (
 	"context"
+	"time"
 
 	"bpr/internal/domain"
 )
@@ -26,10 +27,17 @@ type Client interface {
 
 // Query scopes a list or search call. Text is the search string (searches only);
 // Account is a raw account id ("" = all accounts); Limit caps rows (<=0 = unbounded).
+// The remaining fields are structured filters (searches only): a zero value means
+// no filter on that field.
 type Query struct {
-	Text    string
-	Account string
-	Limit   int
+	Text     string
+	Account  string
+	Limit    int
+	Sender   string    // "me" | "others" | raw user id
+	Media    []string  // required media types: any|image|video|link|file
+	ChatType string    // "group" | "single"
+	After    time.Time // results strictly after this time
+	Before   time.Time // results strictly before this time
 }
 
 // Config carries connection settings, sourced from the environment by the caller.

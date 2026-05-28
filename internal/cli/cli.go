@@ -9,6 +9,7 @@ import (
 	"bpr/internal/apperr"
 	"bpr/internal/beeper"
 	"bpr/internal/ids"
+	"bpr/internal/query"
 	"bpr/internal/render"
 	"bpr/internal/settings"
 )
@@ -93,6 +94,19 @@ func resolveLimit(l int) int {
 		return defaultLimit
 	}
 	return l
+}
+
+// SearchQuery folds a parsed query Spec into a backend Query, applying the
+// resolved account and limit and turning a short-id sender into its raw id.
+func (d *Deps) SearchQuery(spec query.Spec) beeper.Query {
+	sender := spec.Sender
+	if sender != "" && sender != "me" && sender != "others" {
+		sender = d.IDs.Resolve(sender)
+	}
+	return beeper.Query{
+		Text: spec.Text, Account: d.Account, Limit: d.Limit, Sender: sender,
+		Media: spec.Media, ChatType: spec.ChatType, After: spec.After, Before: spec.Before,
+	}
 }
 
 // CapNotice warns on stderr when a result set was likely truncated at the limit,

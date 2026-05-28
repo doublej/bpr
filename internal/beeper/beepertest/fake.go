@@ -12,12 +12,13 @@ import (
 
 // Fake is a scriptable beeper.Client. Set the slices, then drive a command.
 type Fake struct {
-	Chats    []domain.Chat
-	Messages []domain.Message
-	Accounts []domain.Account
-	Contacts []domain.User
-	Health   domain.Health
-	Err      error // when set, every call returns it
+	Chats     []domain.Chat
+	Messages  []domain.Message
+	Accounts  []domain.Account
+	Contacts  []domain.User
+	Health    domain.Health
+	Err       error        // when set, every call returns it
+	LastQuery beeper.Query // records the most recent chat/message query for assertions
 }
 
 var _ beeper.Client = (*Fake)(nil)
@@ -31,6 +32,7 @@ func (f *Fake) ChatsSearch(_ context.Context, q beeper.Query) ([]domain.Chat, er
 }
 
 func (f *Fake) chats(q beeper.Query) ([]domain.Chat, error) {
+	f.LastQuery = q
 	if f.Err != nil {
 		return nil, f.Err
 	}
@@ -58,6 +60,7 @@ func (f *Fake) MessagesSearch(_ context.Context, q beeper.Query) ([]domain.Messa
 }
 
 func (f *Fake) msgs(q beeper.Query) ([]domain.Message, error) {
+	f.LastQuery = q
 	if f.Err != nil {
 		return nil, f.Err
 	}
