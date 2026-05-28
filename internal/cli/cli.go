@@ -11,6 +11,7 @@ import (
 	"bpr/internal/ids"
 	"bpr/internal/query"
 	"bpr/internal/render"
+	"bpr/internal/session"
 	"bpr/internal/settings"
 )
 
@@ -20,6 +21,7 @@ const defaultLimit = 20
 type Deps struct {
 	Client  beeper.Client
 	IDs     *ids.Store
+	Session *session.Store
 	Out     *render.Renderer
 	Reg     *Registry
 	Quiet   bool
@@ -73,7 +75,8 @@ func deps(store *ids.Store, out *render.Renderer, reg *Registry, g Globals, cfg 
 		limit = cfg.Limit
 	}
 	return &Deps{
-		Client: beeper.Open(beeperEnv(), store), IDs: store, Out: out, Reg: reg, Quiet: g.Quiet,
+		Client: beeper.Open(beeperEnv(), store), IDs: store, Session: session.Open(),
+		Out: out, Reg: reg, Quiet: g.Quiet,
 		Limit: resolveLimit(limit), Account: store.Resolve(orElse(g.Account, cfg.Account)),
 	}
 }
@@ -107,6 +110,40 @@ func (d *Deps) SearchQuery(spec query.Spec) beeper.Query {
 		Text: spec.Text, Account: d.Account, Limit: d.Limit, Sender: sender,
 		Media: spec.Media, ChatType: spec.ChatType, After: spec.After, Before: spec.Before,
 	}
+}
+
+// Remember saves the ordered ids of a result set as @1..@N / @last for next time.
+func (d *Deps) Remember(ids []string) {
+	if d.Session != nil && len(ids) > 0 {
+		d.Session.Remember(ids)
+	}
+}
+
+// ResolveRef turns user input into a raw id, first expanding an @N/@last ref from
+// the last result set, then falling back to short- or raw-id resolution.
+func (d *Deps) ResolveRef(arg string) string {
+	if short, ok := d.RefShort(arg); ok {
+		arg = short
+	}
+	return d.IDs.Resolve(arg)
+}
+
+// RefShort expands an @N/@last ref to its short id, if a session is present.
+func (d *Deps) RefShort(arg string) (string, bool) {
+	if d.Session == nil {
+		return "", false
+	}
+	return d.Session.Ref(arg)
+}
+
+// Dispatch runs another verb-group's subcommand, reusing its rendering (used by
+// open to forward to chats/messages get).
+func (d *Deps) Dispatch(ctx context.Context, verb, sub, arg string) error {
+	cmd, ok := d.Reg.Get(verb)
+	if !ok {
+		return apperr.New(apperr.CategoryInternal, "INTERNAL", "no command "+verb)
+	}
+	return cmd.Run(ctx, d, []string{sub, arg})
 }
 
 // CapNotice warns on stderr when a result set was likely truncated at the limit,

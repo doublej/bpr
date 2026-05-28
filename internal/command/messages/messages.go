@@ -52,7 +52,7 @@ func runList(ctx context.Context, d *cli.Deps, args []string) error {
 			WithHint("messages list <chat>").WithSuggestion("bpr chats list")
 	}
 	q := beeper.Query{Account: d.Account, Limit: d.Limit}
-	msgs, err := d.Client.MessagesList(ctx, d.IDs.Resolve(args[0]), q)
+	msgs, err := d.Client.MessagesList(ctx, d.ResolveRef(args[0]), q)
 	return emit(d, msgs, err)
 }
 
@@ -75,7 +75,7 @@ func runGet(ctx context.Context, d *cli.Deps, args []string) error {
 		return apperr.New(apperr.CategoryUser, "USAGE", "messages get needs an id").
 			WithHint("messages get <id>").WithSuggestion("bpr messages list <chat>")
 	}
-	msg, err := d.Client.MessageGet(ctx, d.IDs.Resolve(args[0]))
+	msg, err := d.Client.MessageGet(ctx, d.ResolveRef(args[0]))
 	if err != nil {
 		return err
 	}
@@ -87,7 +87,16 @@ func emit(d *cli.Deps, msgs []domain.Message, err error) error {
 		return err
 	}
 	d.CapNotice(len(msgs))
+	d.Remember(messageIDs(msgs))
 	return d.Out.Emit(table(msgs), msgs)
+}
+
+func messageIDs(msgs []domain.Message) []string {
+	out := make([]string, len(msgs))
+	for i, m := range msgs {
+		out[i] = m.ID
+	}
+	return out
 }
 
 func table(msgs []domain.Message) string {

@@ -37,6 +37,9 @@ func openAt(path string) *Store {
 	return s
 }
 
+// New returns an in-memory store seeded with ids (no persistence); for tests.
+func New(ids []string) *Store { return &Store{ids: ids} }
+
 // Remember replaces the saved result set with ids and writes it to disk.
 func (s *Store) Remember(ids []string) {
 	s.ids = ids
@@ -68,6 +71,9 @@ func (s *Store) last() (string, bool) {
 }
 
 func (s *Store) save() error {
+	if s.path == "" { // in-memory store (tests): nothing to persist
+		return nil
+	}
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
 		return err
 	}

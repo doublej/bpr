@@ -68,7 +68,7 @@ func runGet(ctx context.Context, d *cli.Deps, args []string) error {
 		return apperr.New(apperr.CategoryUser, "USAGE", "chats get needs an id").
 			WithHint("chats get <id>").WithSuggestion("bpr chats list")
 	}
-	chat, err := d.Client.ChatGet(ctx, d.IDs.Resolve(args[0]))
+	chat, err := d.Client.ChatGet(ctx, d.ResolveRef(args[0]))
 	if err != nil {
 		return err
 	}
@@ -84,7 +84,16 @@ func emit(d *cli.Deps, chats []domain.Chat, err error) error {
 		return err
 	}
 	d.CapNotice(len(chats))
+	d.Remember(chatIDs(chats))
 	return d.Out.Emit(table(chats), chats)
+}
+
+func chatIDs(chats []domain.Chat) []string {
+	out := make([]string, len(chats))
+	for i, c := range chats {
+		out[i] = c.ID
+	}
+	return out
 }
 
 func table(chats []domain.Chat) string {

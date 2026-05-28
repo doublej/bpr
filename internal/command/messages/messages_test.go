@@ -12,6 +12,7 @@ import (
 	"bpr/internal/domain"
 	"bpr/internal/ids"
 	"bpr/internal/render"
+	"bpr/internal/session"
 )
 
 func deps(mode render.Mode, fake *beepertest.Fake) (*cli.Deps, *bytes.Buffer) {
@@ -57,6 +58,22 @@ func TestSearchParsesFiltersIntoQuery(t *testing.T) {
 	}
 	if len(q.Media) != 1 || q.Media[0] != "any" || q.After.IsZero() {
 		t.Errorf("media/after: got %v / %v", q.Media, q.After)
+	}
+}
+
+func TestSearchRemembersResultsAsRefs(t *testing.T) {
+	d, _ := deps(render.Human, &beepertest.Fake{Messages: []domain.Message{
+		{ID: "MSG-a"}, {ID: "MSG-b"},
+	}})
+	d.Session = session.New(nil)
+	if err := New().Run(context.Background(), d, []string{"search", "hi"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := d.Session.Ref("@1"); got != "MSG-a" {
+		t.Errorf("@1 = %q, want MSG-a", got)
+	}
+	if got, _ := d.Session.Ref("@last"); got != "MSG-b" {
+		t.Errorf("@last = %q, want MSG-b", got)
 	}
 }
 
