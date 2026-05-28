@@ -41,6 +41,23 @@ func TestGetEmitsJSON(t *testing.T) {
 	}
 }
 
+func TestSearchRendersResults(t *testing.T) {
+	d, out := deps(render.Human, &beepertest.Fake{Chats: []domain.Chat{{ID: "CHT-1", Title: "Team"}}})
+	if err := New().Run(context.Background(), d, []string{"search", "team", "chat"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "CHT-1") {
+		t.Errorf("search missing result: %q", out.String())
+	}
+}
+
+func TestSearchWithoutQueryErrors(t *testing.T) {
+	d, _ := deps(render.JSON, &beepertest.Fake{})
+	if err := New().Run(context.Background(), d, []string{"search"}); err == nil {
+		t.Fatal("want a usage error when query is missing")
+	}
+}
+
 func TestUnknownSubcommandErrors(t *testing.T) {
 	d, _ := deps(render.JSON, &beepertest.Fake{})
 	if err := New().Run(context.Background(), d, []string{"frobnicate"}); err == nil {

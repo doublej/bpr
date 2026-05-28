@@ -32,6 +32,18 @@ func TestListRendersMessages(t *testing.T) {
 	}
 }
 
+func TestSearchRendersResults(t *testing.T) {
+	d, out := deps(render.Human, &beepertest.Fake{Messages: []domain.Message{
+		{ID: "MSG-1", Sender: "bob", Text: "ping", Timestamp: time.Now()},
+	}})
+	if err := New().Run(context.Background(), d, []string{"search", "ping"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "MSG-1") {
+		t.Errorf("search missing result: %q", out.String())
+	}
+}
+
 func TestListWithoutChatErrors(t *testing.T) {
 	d, _ := deps(render.JSON, &beepertest.Fake{})
 	if err := New().Run(context.Background(), d, []string{"list"}); err == nil {

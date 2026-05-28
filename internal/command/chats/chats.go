@@ -1,4 +1,4 @@
-// Package chats implements the `chats` verb group: list and inspect chats.
+// Package chats implements the `chats` verb group: list, search, and inspect chats.
 package chats
 
 import (
@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"bpr/internal/apperr"
+	"bpr/internal/beeper"
 	"bpr/internal/cli"
 	"bpr/internal/domain"
 	"bpr/internal/render"
@@ -19,8 +20,8 @@ type command struct{}
 func New() cli.Command { return command{} }
 
 func (command) Name() string    { return "chats" }
-func (command) Summary() string { return "list and inspect chats" }
-func (command) Usage() string   { return "chats list | chats get <id>" }
+func (command) Summary() string { return "list, search, and inspect chats" }
+func (command) Usage() string   { return "chats list | chats search <q> | chats get <id>" }
 
 func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 	if len(args) == 0 {
@@ -29,6 +30,8 @@ func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 	switch args[0] {
 	case "list":
 		return runList(ctx, d)
+	case "search":
+		return runSearch(ctx, d, args[1:])
 	case "get":
 		return runGet(ctx, d, args[1:])
 	default:
@@ -36,18 +39,23 @@ func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 	}
 }
 
-func usage() error {
-	return apperr.New(apperr.CategoryUser, "USAGE", "unknown chats subcommand").
-		WithHint("chats list | chats get <id>").WithSuggestion("bpr chats list")
+func runList(ctx context.Context, d *cli.Deps) error {
+	chats, err := d.Client.ChatsList(ctx, query(d, ""))
+	return emit(d, chats, err)
 }
 
-func runList(ctx context.Context, d *cli.Deps) error {
-	chats, err := d.Client.ChatsList(ctx, d.Limit)
-	if err != nil {
-		return err
+func usage() error {
+	return apperr.New(apperr.CategoryUser, "USAGE", "unknown chats subcommand").
+		WithHint("chats list | chats search <q> | chats get <id>").WithSuggestion("bpr chats list")
+}
+
+func runSearch(ctx context.Context, d *cli.Deps, args []string) error {
+	if len(args) == 0 {
+		return apperr.New(apperr.CategoryUser, "USAGE", "chats search needs a query").
+			WithHint("chats search <text>").WithSuggestion("bpr chats search hello")
 	}
-	d.CapNotice(len(chats))
-	return d.Out.Emit(table(chats), chats)
+	chats, err := d.Client.ChatsSearch(ctx, query(d, strings.Join(args, " ")))
+	return emit(d, chats, err)
 }
 
 func runGet(ctx context.Context, d *cli.Deps, args []string) error {
@@ -60,6 +68,18 @@ func runGet(ctx context.Context, d *cli.Deps, args []string) error {
 		return err
 	}
 	return d.Out.Emit(detail(chat), chat)
+}
+
+func query(d *cli.Deps, text string) beeper.Query {
+	return beeper.Query{Text: text, Account: d.Account, Limit: d.Limit}
+}
+
+func emit(d *cli.Deps, chats []domain.Chat, err error) error {
+	if err != nil {
+		return err
+	}
+	d.CapNotice(len(chats))
+	return d.Out.Emit(table(chats), chats)
 }
 
 func table(chats []domain.Chat) string {

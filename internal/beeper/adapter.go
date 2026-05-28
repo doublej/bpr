@@ -6,6 +6,7 @@ import (
 
 	beeperdesktopapi "github.com/beeper/desktop-api-go/v5"
 	"github.com/beeper/desktop-api-go/v5/option"
+	"github.com/beeper/desktop-api-go/v5/shared"
 
 	"bpr/internal/apperr"
 	"bpr/internal/domain"
@@ -29,16 +30,18 @@ func Open(cfg Config, store *ids.Store) Client {
 	return &adapter{sdk: beeperdesktopapi.NewClient(opts...), ids: store}
 }
 
-func (a *adapter) ChatsList(ctx context.Context, limit int) ([]domain.Chat, error) {
-	it := a.sdk.Chats.ListAutoPaging(ctx, beeperdesktopapi.ChatListParams{})
-	var out []domain.Chat
-	for it.Next() {
-		out = append(out, convertChatListItem(a.ids, it.Current()))
-		if len(out) >= limit {
-			break
-		}
-	}
-	return out, wrap(it.Err())
+func (a *adapter) ChatsList(ctx context.Context, q Query) ([]domain.Chat, error) {
+	it := a.sdk.Chats.ListAutoPaging(ctx, beeperdesktopapi.ChatListParams{AccountIDs: accs(q.Account)})
+	return drain(it, q.Limit, func(c beeperdesktopapi.ChatListResponse) domain.Chat {
+		return convertChatListItem(a.ids, c)
+	})
+}
+
+func (a *adapter) ChatsSearch(ctx context.Context, q Query) ([]domain.Chat, error) {
+	it := a.sdk.Chats.SearchAutoPaging(ctx, beeperdesktopapi.ChatSearchParams{
+		Query: beeperdesktopapi.String(q.Text), AccountIDs: accs(q.Account),
+	})
+	return drain(it, q.Limit, func(c beeperdesktopapi.Chat) domain.Chat { return convertChat(a.ids, c) })
 }
 
 func (a *adapter) ChatGet(ctx context.Context, rawID string) (domain.Chat, error) {
@@ -49,16 +52,16 @@ func (a *adapter) ChatGet(ctx context.Context, rawID string) (domain.Chat, error
 	return convertChat(a.ids, *c), nil
 }
 
-func (a *adapter) MessagesList(ctx context.Context, chatRawID string, limit int) ([]domain.Message, error) {
+func (a *adapter) MessagesList(ctx context.Context, chatRawID string, q Query) ([]domain.Message, error) {
 	it := a.sdk.Messages.ListAutoPaging(ctx, chatRawID, beeperdesktopapi.MessageListParams{})
-	var out []domain.Message
-	for it.Next() {
-		out = append(out, convertMessage(a.ids, it.Current()))
-		if len(out) >= limit {
-			break
-		}
-	}
-	return out, wrap(it.Err())
+	return drain(it, q.Limit, func(m shared.Message) domain.Message { return convertMessage(a.ids, m) })
+}
+
+func (a *adapter) MessagesSearch(ctx context.Context, q Query) ([]domain.Message, error) {
+	it := a.sdk.Messages.SearchAutoPaging(ctx, beeperdesktopapi.MessageSearchParams{
+		Query: beeperdesktopapi.String(q.Text), AccountIDs: accs(q.Account),
+	})
+	return drain(it, q.Limit, func(m shared.Message) domain.Message { return convertMessage(a.ids, m) })
 }
 
 func (a *adapter) MessageGet(ctx context.Context, rawID string) (domain.Message, error) {
@@ -79,6 +82,32 @@ func (a *adapter) AccountsList(ctx context.Context) ([]domain.Account, error) {
 		out = append(out, convertAccount(a.ids, acc))
 	}
 	return out, nil
+}
+
+// pager is the common shape of the SDK's auto-pagers.
+type pager[T any] interface {
+	Next() bool
+	Current() T
+	Err() error
+}
+
+// drain converts items from a pager into domain values, stopping at limit.
+func drain[T, D any](p pager[T], limit int, conv func(T) D) ([]D, error) {
+	var out []D
+	for p.Next() {
+		out = append(out, conv(p.Current()))
+		if limit > 0 && len(out) >= limit {
+			break
+		}
+	}
+	return out, wrap(p.Err())
+}
+
+func accs(account string) []string {
+	if account == "" {
+		return nil
+	}
+	return []string{account}
 }
 
 // wrap maps SDK and transport errors to actionable apperr codes.

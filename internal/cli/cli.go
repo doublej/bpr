@@ -15,12 +15,13 @@ const defaultLimit = 20
 
 // Deps are the shared services threaded into every command.
 type Deps struct {
-	Client beeper.Client
-	IDs    *ids.Store
-	Out    *render.Renderer
-	Reg    *Registry
-	Quiet  bool
-	Limit  int
+	Client  beeper.Client
+	IDs     *ids.Store
+	Out     *render.Renderer
+	Reg     *Registry
+	Quiet   bool
+	Limit   int
+	Account string // resolved raw account id; "" = all accounts
 }
 
 // Main parses globals, builds deps, dispatches to a command, and maps the

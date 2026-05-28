@@ -20,11 +20,19 @@ type Fake struct {
 
 var _ beeper.Client = (*Fake)(nil)
 
-func (f *Fake) ChatsList(_ context.Context, limit int) ([]domain.Chat, error) {
+func (f *Fake) ChatsList(_ context.Context, q beeper.Query) ([]domain.Chat, error) {
+	return f.chats(q)
+}
+
+func (f *Fake) ChatsSearch(_ context.Context, q beeper.Query) ([]domain.Chat, error) {
+	return f.chats(q)
+}
+
+func (f *Fake) chats(q beeper.Query) ([]domain.Chat, error) {
 	if f.Err != nil {
 		return nil, f.Err
 	}
-	return cap_(f.Chats, limit), nil
+	return cap_(f.Chats, q.Limit), nil
 }
 
 func (f *Fake) ChatGet(_ context.Context, id string) (domain.Chat, error) {
@@ -39,11 +47,19 @@ func (f *Fake) ChatGet(_ context.Context, id string) (domain.Chat, error) {
 	return domain.Chat{}, notFound("chat", id)
 }
 
-func (f *Fake) MessagesList(_ context.Context, _ string, limit int) ([]domain.Message, error) {
+func (f *Fake) MessagesList(_ context.Context, _ string, q beeper.Query) ([]domain.Message, error) {
+	return f.msgs(q)
+}
+
+func (f *Fake) MessagesSearch(_ context.Context, q beeper.Query) ([]domain.Message, error) {
+	return f.msgs(q)
+}
+
+func (f *Fake) msgs(q beeper.Query) ([]domain.Message, error) {
 	if f.Err != nil {
 		return nil, f.Err
 	}
-	return cap_(f.Messages, limit), nil
+	return cap_(f.Messages, q.Limit), nil
 }
 
 func (f *Fake) MessageGet(_ context.Context, id string) (domain.Message, error) {
@@ -66,7 +82,7 @@ func (f *Fake) AccountsList(_ context.Context) ([]domain.Account, error) {
 }
 
 func cap_[T any](xs []T, limit int) []T {
-	if limit >= 0 && limit < len(xs) {
+	if limit > 0 && limit < len(xs) {
 		return xs[:limit]
 	}
 	return xs
