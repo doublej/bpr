@@ -84,6 +84,15 @@ func (a *adapter) AccountsList(ctx context.Context) ([]domain.Account, error) {
 	return out, nil
 }
 
+func (a *adapter) ContactsList(ctx context.Context, accountRawID string, q Query) ([]domain.User, error) {
+	params := beeperdesktopapi.AccountContactListParams{}
+	if q.Text != "" {
+		params.Query = beeperdesktopapi.String(q.Text)
+	}
+	it := a.sdk.Accounts.Contacts.ListAutoPaging(ctx, accountRawID, params)
+	return drain(it, q.Limit, func(u shared.User) domain.User { return convertUser(a.ids, u) })
+}
+
 func (a *adapter) Info(ctx context.Context) (domain.Health, error) {
 	r, err := a.sdk.Info.Get(ctx)
 	if err != nil {

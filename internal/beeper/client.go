@@ -20,6 +20,7 @@ type Client interface {
 	MessagesSearch(ctx context.Context, q Query) ([]domain.Message, error)
 	MessageGet(ctx context.Context, rawID string) (domain.Message, error)
 	AccountsList(ctx context.Context) ([]domain.Account, error)
+	ContactsList(ctx context.Context, accountRawID string, q Query) ([]domain.User, error)
 	Info(ctx context.Context) (domain.Health, error)
 }
 

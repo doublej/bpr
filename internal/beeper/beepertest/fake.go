@@ -15,6 +15,7 @@ type Fake struct {
 	Chats    []domain.Chat
 	Messages []domain.Message
 	Accounts []domain.Account
+	Contacts []domain.User
 	Health   domain.Health
 	Err      error // when set, every call returns it
 }
@@ -80,6 +81,13 @@ func (f *Fake) AccountsList(_ context.Context) ([]domain.Account, error) {
 		return nil, f.Err
 	}
 	return f.Accounts, nil
+}
+
+func (f *Fake) ContactsList(_ context.Context, _ string, q beeper.Query) ([]domain.User, error) {
+	if f.Err != nil {
+		return nil, f.Err
+	}
+	return cap_(f.Contacts, q.Limit), nil
 }
 
 func (f *Fake) Info(_ context.Context) (domain.Health, error) {

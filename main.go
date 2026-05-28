@@ -9,6 +9,7 @@ import (
 	"bpr/internal/command/agent"
 	"bpr/internal/command/chats"
 	"bpr/internal/command/config"
+	"bpr/internal/command/contacts"
 	"bpr/internal/command/doctor"
 	"bpr/internal/command/messages"
 	"bpr/internal/command/meta"
@@ -23,6 +24,7 @@ func registry() *cli.Registry {
 	reg.Add(chats.New())
 	reg.Add(messages.New())
 	reg.Add(accounts.New())
+	reg.Add(contacts.New())
 	reg.Add(doctor.New())
 	reg.Add(config.New())
 	reg.Add(agent.New())
