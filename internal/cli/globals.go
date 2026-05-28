@@ -13,6 +13,7 @@ type Globals struct {
 	Limit   int
 	Account string
 	Fields  []string
+	Out     string
 	Rest    []string
 }
 
@@ -39,6 +40,11 @@ func parseGlobals(args []string) Globals {
 			g.Fields = splitCSV(args[i])
 		case strings.HasPrefix(args[i], "--fields="):
 			g.Fields = splitCSV(strings.TrimPrefix(args[i], "--fields="))
+		case args[i] == "--out" && i+1 < len(args):
+			i++
+			g.Out = args[i]
+		case strings.HasPrefix(args[i], "--out="):
+			g.Out = strings.TrimPrefix(args[i], "--out=")
 		default:
 			g.Rest = append(g.Rest, args[i])
 		}

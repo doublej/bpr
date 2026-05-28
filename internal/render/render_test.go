@@ -2,11 +2,56 @@ package render
 
 import (
 	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"bpr/internal/apperr"
 )
+
+func TestEmitToFileWritesPathAndContent(t *testing.T) {
+	rows := []map[string]any{{"id": "MSG-1"}, {"id": "MSG-2"}}
+	t.Run("json array", func(t *testing.T) {
+		data := emitToFile(t, "out.json", rows)
+		var arr []map[string]string
+		if err := json.Unmarshal(data, &arr); err != nil || len(arr) != 2 {
+			t.Errorf("want a 2-element JSON array, got %q (err %v)", data, err)
+		}
+	})
+	t.Run("jsonl per line", func(t *testing.T) {
+		data := emitToFile(t, "out.jsonl", rows)
+		lines := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
+		if len(lines) != 2 {
+			t.Fatalf("want 2 JSONL lines, got %d: %q", len(lines), data)
+		}
+		for _, l := range lines {
+			var obj map[string]string
+			if err := json.Unmarshal([]byte(l), &obj); err != nil {
+				t.Errorf("line %q is not a JSON object: %v", l, err)
+			}
+		}
+	})
+}
+
+func emitToFile(t *testing.T, name string, machine any) []byte {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	stdout := &bytes.Buffer{}
+	r := &Renderer{Mode: JSON, Out: stdout, Diag: &bytes.Buffer{}, OutPath: path}
+	if err := r.Emit("ignored", machine); err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(stdout.String()) != path {
+		t.Errorf("stdout = %q, want the path %q", stdout.String(), path)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
 
 func TestResolveMode(t *testing.T) {
 	cases := []struct {

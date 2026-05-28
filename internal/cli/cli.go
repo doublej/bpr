@@ -41,6 +41,7 @@ func Main(args []string, reg *Registry) int {
 	cmd, known := reg.Get(verb)
 	out := render.New(mode(g.JSON, cfg.Format, render.IsTTY(), known && isArtifact(cmd)))
 	out.Fields = g.Fields
+	out.OutPath = g.Out
 
 	if verb == "" || isHelp(verb) {
 		printHelp(reg, out)
