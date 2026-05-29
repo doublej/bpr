@@ -7,6 +7,7 @@ import (
 	"github.com/doublej/bpr/internal/cli"
 	"github.com/doublej/bpr/internal/command/accounts"
 	"github.com/doublej/bpr/internal/command/agent"
+	"github.com/doublej/bpr/internal/command/auth"
 	"github.com/doublej/bpr/internal/command/chats"
 	"github.com/doublej/bpr/internal/command/config"
 	"github.com/doublej/bpr/internal/command/contacts"
@@ -42,5 +43,6 @@ func registry() *cli.Registry {
 	reg.Add(upgrade.New())
 	reg.Add(agent.New())
 	reg.Add(watch.New())
+	reg.Add(auth.New())
 	return reg
 }

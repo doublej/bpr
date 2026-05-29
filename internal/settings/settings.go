@@ -13,7 +13,8 @@ import (
 type Config struct {
 	Limit   int    `json:"limit,omitempty"`
 	Account string `json:"account,omitempty"`
-	Format  string `json:"format,omitempty"` // "json" | "md" | ""
+	Format  string `json:"format,omitempty"`  // "json" | "md" | ""
+	AuthTTL string `json:"authTTL,omitempty"` // default `auth login` lifetime, e.g. "12h"
 }
 
 func path() string {

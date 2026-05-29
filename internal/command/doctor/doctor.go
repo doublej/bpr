@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/doublej/bpr/internal/authcache"
 	"github.com/doublej/bpr/internal/cli"
 	"github.com/doublej/bpr/internal/domain"
 )
@@ -54,8 +55,14 @@ func diagnose(ctx context.Context, d *cli.Deps) report {
 }
 
 func tokenCheck() check {
-	set := os.Getenv("BEEPER_ACCESS_TOKEN") != ""
-	return check{"token", set, detail(set, "set", "BEEPER_ACCESS_TOKEN missing")}
+	switch {
+	case os.Getenv("BEEPER_ACCESS_TOKEN") != "":
+		return check{"token", true, "set (env)"}
+	case authcache.Token() != "":
+		return check{"token", true, "set (cached for this dir)"}
+	default:
+		return check{"token", false, "missing — export BEEPER_ACCESS_TOKEN or run bpr auth login"}
+	}
 }
 
 func serverCheck(h domain.Health, err error) check {

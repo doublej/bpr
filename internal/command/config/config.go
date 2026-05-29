@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/doublej/bpr/internal/apperr"
 	"github.com/doublej/bpr/internal/cli"
@@ -57,6 +58,8 @@ func get(d *cli.Deps, args []string) error {
 		return d.Out.Scalar(c.Account)
 	case "format":
 		return d.Out.Scalar(c.Format)
+	case "auth-ttl":
+		return d.Out.Scalar(c.AuthTTL)
 	default:
 		return unknownKey(args[0])
 	}
@@ -88,6 +91,11 @@ func apply(c *settings.Config, key, value string) error {
 			return apperr.New(apperr.CategoryUser, "BAD_VALUE", "format must be json or md")
 		}
 		c.Format = value
+	case "auth-ttl":
+		if _, err := time.ParseDuration(value); err != nil {
+			return apperr.New(apperr.CategoryUser, "BAD_VALUE", "auth-ttl must be a duration like 12h")
+		}
+		c.AuthTTL = value
 	default:
 		return unknownKey(key)
 	}
@@ -96,7 +104,7 @@ func apply(c *settings.Config, key, value string) error {
 
 func unknownKey(key string) error {
 	return apperr.New(apperr.CategoryUser, "BAD_KEY", "no such config key: "+key).
-		WithHint("keys: limit, account, format")
+		WithHint("keys: limit, account, format, auth-ttl")
 }
 
 func atoi(s string) int {
@@ -106,8 +114,9 @@ func atoi(s string) int {
 
 func text(c settings.Config) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "limit:   %d\n", c.Limit)
-	fmt.Fprintf(&b, "account: %s\n", c.Account)
-	fmt.Fprintf(&b, "format:  %s\n", c.Format)
+	fmt.Fprintf(&b, "limit:    %d\n", c.Limit)
+	fmt.Fprintf(&b, "account:  %s\n", c.Account)
+	fmt.Fprintf(&b, "format:   %s\n", c.Format)
+	fmt.Fprintf(&b, "auth-ttl: %s\n", c.AuthTTL)
 	return b.String()
 }

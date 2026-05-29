@@ -29,9 +29,9 @@ func tokenSet() bool { return os.Getenv("BEEPER_ACCESS_TOKEN") != "" }
 
 func tokenStatus() string {
 	if tokenSet() {
-		return "Access token: set"
+		return "Access token: set (env)"
 	}
-	return "Access token: not set — export BEEPER_ACCESS_TOKEN"
+	return "Access token: not set — export BEEPER_ACCESS_TOKEN or run `bpr auth login`"
 }
 
 func helpJSON(reg *Registry) any {

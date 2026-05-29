@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/doublej/bpr/internal/apperr"
+	"github.com/doublej/bpr/internal/authcache"
 	"github.com/doublej/bpr/internal/beeper"
 	"github.com/doublej/bpr/internal/ids"
 	"github.com/doublej/bpr/internal/query"
@@ -89,8 +90,14 @@ func orElse(a, b string) string {
 	return b
 }
 
+// beeperEnv sources the token from BEEPER_ACCESS_TOKEN, falling back to the
+// per-directory cache when the env var is unset (the env var always wins).
 func beeperEnv() beeper.Config {
-	return beeper.Config{Token: os.Getenv("BEEPER_ACCESS_TOKEN"), BaseURL: os.Getenv("BEEPER_BASE_URL")}
+	token := os.Getenv("BEEPER_ACCESS_TOKEN")
+	if token == "" {
+		token = authcache.Token()
+	}
+	return beeper.Config{Token: token, BaseURL: os.Getenv("BEEPER_BASE_URL")}
 }
 
 func resolveLimit(l int) int {
