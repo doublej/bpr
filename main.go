@@ -19,6 +19,7 @@ import (
 	"github.com/doublej/bpr/internal/command/send"
 	"github.com/doublej/bpr/internal/command/takeout"
 	"github.com/doublej/bpr/internal/command/upgrade"
+	"github.com/doublej/bpr/internal/command/watch"
 )
 
 func main() { os.Exit(cli.Main(os.Args[1:], registry())) }
@@ -40,5 +41,6 @@ func registry() *cli.Registry {
 	reg.Add(config.New())
 	reg.Add(upgrade.New())
 	reg.Add(agent.New())
+	reg.Add(watch.New())
 	return reg
 }
