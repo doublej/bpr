@@ -81,6 +81,7 @@ var workflow = []string{
 	"bpr send <chat> <text> — reply, prints only the new id (add --dry-run to preview)",
 	"bpr takeout <chat> --out chat.md — export a full transcript to a file",
 	"bpr contacts list --account <ACC-id> — look up people on an account",
+	"bpr watch add <CHT-id> … bpr watch check — only what's new since you subscribed",
 }
 
 var guards = []string{

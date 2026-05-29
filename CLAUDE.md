@@ -18,6 +18,9 @@ Use these names exactly — they are this project's ubiquitous language.
 - **Spec** — a parsed query (`query.Spec`): free text + filters.
 - **Query** — the backend request (`beeper.Query`) a Spec folds into at the command layer.
 - **Ref** — a positional handle (`@1`..`@N`, `@last`) into the last result set.
+- **watch** — subscribing to a Chat's updates, pull-style: `watch check` returns only Messages newer than the watermark, then advances it. No daemon — bpr is one-shot.
+- **subscription** — a watched Chat (`watch.Sub`): a `CHT-` id plus a watermark; persisted in `~/.config/bpr/watch.json`.
+- **watermark** — the `Since` timestamp on a subscription: the newest Message already seen, so a check returns only what arrived after it.
 - **verb-group** — a top-level command package (chats, messages, …) doing 2nd-level dispatch on `args[0]`.
 - **the seam** — the `internal/beeper` adapter boundary; the only SDK importer.
 - **prime contract** — the agent-orientation document emitted by `bpr prime` (built in `internal/primer`).
@@ -29,7 +32,7 @@ Use these names exactly — they are this project's ubiquitous language.
 main.go                  # thin: main() → cli.Main(os.Args[1:], registry()) → exit code
 internal/
   cli/                   # composition root: globals pre-parse, registry, dispatch, help, error→exit
-  command/<group>/       # one verb-group per dir (chats, messages, count, open, pick, send, takeout, accounts, contacts, doctor, config, upgrade, agent, meta); 2nd-level dispatch on args[0]
+  command/<group>/       # one verb-group per dir (chats, messages, count, open, pick, send, takeout, accounts, contacts, doctor, config, upgrade, agent, watch, meta); 2nd-level dispatch on args[0]
   beeper/                # THE SDK adapter — the only package importing the SDK; + beepertest fake
   domain/                # bpr's own flat models — zero SDK imports
   ids/                   # short stable ids (CHT-/MSG-/ACC-/USR-) + Matrix strip + persistent short→raw store
