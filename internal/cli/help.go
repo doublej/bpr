@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/doublej/bpr/internal/apperr"
@@ -17,8 +18,20 @@ func printHelp(reg *Registry, out *render.Renderer) {
 		fmt.Fprintf(&b, "  %-9s %s\n", c.Name(), c.Summary())
 	}
 	b.WriteString("\nGlobal flags: --json  --limit N  -q\n")
+	fmt.Fprintf(&b, "%s\n", tokenStatus())
 	b.WriteString("Run `bpr prime` for the full agent contract.\n")
 	_ = out.Emit(b.String(), helpJSON(reg))
+}
+
+// tokenSet reports whether BEEPER_ACCESS_TOKEN is present (same check as doctor
+// and the primer), so help can tell an agent up front if auth is configured.
+func tokenSet() bool { return os.Getenv("BEEPER_ACCESS_TOKEN") != "" }
+
+func tokenStatus() string {
+	if tokenSet() {
+		return "Access token: set"
+	}
+	return "Access token: not set — export BEEPER_ACCESS_TOKEN"
 }
 
 func helpJSON(reg *Registry) any {
@@ -31,7 +44,7 @@ func helpJSON(reg *Registry) any {
 	for _, c := range reg.Commands() {
 		cmds = append(cmds, cmd{c.Name(), c.Summary(), c.Usage()})
 	}
-	return map[string]any{"name": "bpr", "commands": cmds}
+	return map[string]any{"name": "bpr", "commands": cmds, "tokenSet": tokenSet()}
 }
 
 // unknownCommand reports an unknown verb and suggests the nearest match so the
