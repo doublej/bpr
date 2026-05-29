@@ -46,8 +46,10 @@ bpr chats list | jq            # auto-JSON on pipe
 | `bpr send <chat> <text>` | send a message (prints only the new id; `--dry-run` to preview) |
 | `bpr takeout <chat> --out chat.md` | export a chat's full history to a Markdown file |
 | `bpr pick chats [q]` · `pick messages <chat>` | choose an id via fzf (interactive) or a plain list (agent) |
+| `bpr watch add <chat>` · `watch check [--peek]` · `watch list` · `watch rm <chat>` | subscribe to a chat; `check` returns only messages newer than your last check |
 | `bpr accounts list` · `contacts list --account <id>` | accounts / per-account contacts |
-| `bpr config set <key> <value>` | save defaults (limit, account, format) |
+| `bpr config set <key> <value>` | save defaults (limit, account, format, auth-ttl) |
+| `bpr auth login [--ttl 12h]` · `auth status` · `auth logout` | cache the token for this directory (macOS Keychain) so you can unset `BEEPER_ACCESS_TOKEN` |
 | `bpr upgrade` · `bpr version` | how to update / print the version |
 
 Global flags (accepted anywhere on the line): `--json`, `--limit N`, `--account <id>`, `--fields a,b`, `--out <file>`, `-q`.

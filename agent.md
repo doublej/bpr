@@ -66,7 +66,8 @@ Step-by-step alternative:
 
 ### Common Tasks
 
-- Add a flag: register on the `FlagSet` in `run`, thread into `process`
+- Add a global flag: parse in `internal/cli/globals.go`, add to `Globals`, thread through `Deps`
+- Add a subcommand flag: a `flag.NewFlagSet` inside the command's `run<Sub>` (e.g. `chats stale --days`, `auth login --ttl`)
 - Add a dependency: `go get <module>` then `go mod tidy`
 - Add a package: new dir with `package <name>`, import via module path
 

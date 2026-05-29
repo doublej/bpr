@@ -91,4 +91,4 @@ Recipe reference:
 - [agent.md](agent.md) — verify loop, auto-fix commands, common tasks, boundaries
 - `.claude/` — Claude Code settings, scaffold-update hook, library-freshness hook, diagnostic logging
 - `.quality.json` — loc / dir thresholds (single source of truth)
-- High-value packages carry their own context packets: `internal/{beeper,cli,ids,query,render,primer}/CLAUDE.md`. When a package grows a distinct mental model or invariant of its own, add one following the `claude-md-tree` skill's context-packet pattern.
+- High-value packages carry their own context packets: `internal/{beeper,cli,ids,query,render,primer,authcache}/CLAUDE.md`. When a package grows a distinct mental model or invariant of its own, add one following the `claude-md-tree` skill's context-packet pattern.
