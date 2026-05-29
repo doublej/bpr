@@ -1,334 +1,214 @@
 <script lang="ts">
-  const repoUrl = 'https://github.com/doublej/bpr';
-  const installCommand = 'go install github.com/doublej/bpr@latest';
+  import { base } from '$app/paths'
+  import { obliterate } from 'orphan-obliterator'
+  import { onMount } from 'svelte'
+  import Terminal from '$lib/components/Terminal.svelte'
+
+  type Mode = 'install' | 'run' | 'agent'
+  let mode = $state<Mode>('install')
+  let copied = $state(false)
+  let step = $state(0)
+
+  // One frame per step of a real agent workflow: orient → find → search → act → pipe.
+  const steps = [
+    { title: 'Orient in one shot', description: 'prime prints the whole contract — commands, id shapes, output rules — so an agent needs no second prompt.' },
+    { title: 'Find the chat', description: 'Search returns short ids and positional @refs you can hand straight to the next command.' },
+    { title: 'Search with filters', description: 'A compact query syntax mixes literal words with from:/has:/is:/after:/before:.' },
+    { title: 'Act by id', description: 'send takes a short id and prints only the new message id — nothing to parse.' },
+    { title: 'Pipe to JSON', description: 'Redirect anywhere and the output flips from a dense table to JSON automatically.' },
+  ]
+
+  const display_map: Record<Mode, string> = {
+    install: 'go install github.com/doublej/bpr@latest',
+    run: 'bpr chats list',
+    agent: 'bpr prime',
+  }
+  const copy_map = display_map
 
   const features = [
-    {
-      title: 'Stable IDs',
-      description:
-        'CHT-, MSG-, ACC-, USR- ids stay constant across runs and pipe straight back into the next command. No raw Matrix id ever reaches the agent.'
-    },
-    {
-      title: 'Adaptive Output',
-      description:
-        'Dense, human-readable tables on a TTY; clean JSON the moment output is piped. The same command serves people and machines.'
-    },
-    {
-      title: 'Structured Errors',
-      description:
-        'Every failure carries a code, message, hint, category, and retryable flag, so an agent can recover instead of guessing.'
-    },
-    {
-      title: 'One-Shot Prime',
-      description:
-        'bpr prime prints the full agent contract — commands, id scheme, output rules, error shapes — in a single call.'
-    },
-    {
-      title: 'Compact Queries',
-      description:
-        'Mix literal words with from:, has:, is:, and after:/before: filters, with mechanical Jaccard relevance ranking.'
-    },
-    {
-      title: 'Positional Refs',
-      description:
-        'The last list or search is addressable as @1..@N and @last — re-expand any saved result without copying ids around.'
-    }
-  ];
+    { icon: '#', title: 'Short stable ids', description: 'Every record gets a CHT-/MSG-/ACC-/USR- handle. Raw Matrix ids are accepted but never shown — they cannot structurally reach the agent.' },
+    { icon: '⇄', title: 'JSON when piped', description: 'A dense table on a TTY, machine JSON the moment output is redirected. No --json flag to remember; the pipe is the signal.' },
+    { icon: '⌕', title: 'Compact query syntax', description: 'from:me, has:media|image|file, is:group, after:7d — mixed freely with literal search words and ranked by relevance.' },
+    { icon: '!', title: 'Structured errors', description: 'Failures carry a code, a message, and an actionable hint — and map to a stable exit code so scripts can branch.' },
+    { icon: '◆', title: 'The prime contract', description: 'One command emits the full agent-orientation document in Markdown or JSON. Drop it into a system prompt and go.' },
+    { icon: '◷', title: 'Watch, no daemon', description: 'Subscribe to a chat, then watch check returns only messages newer than your last check. Pull-style — bpr stays one-shot.' },
+  ]
 
-  const steps = [
-    {
-      title: 'Set your token',
-      description:
-        'Beeper Desktop must be running locally. bpr prime shows whether the token is detected.',
-      code: 'export BEEPER_ACCESS_TOKEN=…'
-    },
-    {
-      title: 'Prime the agent',
-      description: 'Print the full agent contract — the one call an agent makes before anything else.',
-      code: 'bpr prime'
-    },
-    {
-      title: 'List your chats',
-      description: 'Dense table on a TTY, JSON when piped. Pipe to jq for machine output.',
-      code: 'bpr chats list | jq'
-    }
-  ];
+  onMount(() => {
+    const instance = obliterate({
+      selectors: ['p', '.tagline', '.description', '.feature-card p'],
+      rules: { minLastLineWords: 3, maxProtectedChars: 40 },
+    })
+    return () => instance.destroy()
+  })
 
-  let copied = $state(false);
-
-  function copyInstall() {
-    navigator.clipboard.writeText(installCommand);
-    copied = true;
-    setTimeout(() => (copied = false), 2000);
+  function copyCommand() {
+    navigator.clipboard.writeText(copy_map[mode])
+    copied = true
+    setTimeout(() => (copied = false), 2000)
   }
 </script>
 
-<header class="hero">
-  <div class="container">
-    <h1>bpr</h1>
-    <p class="tagline">Better Beeper CLI for Agents</p>
-    <p class="description">
-      A Beeper Desktop CLI built for LLM agents: short stable ids, output that switches to JSON when
-      piped, structured errors with hints, and a one-shot prime contract.
-    </p>
-  </div>
-</header>
-
 <main>
-  <section class="install">
+  <section class="hero">
     <div class="container">
-      <div class="install-inner">
-        <p class="install-label">Install</p>
-        <div class="install-box">
-          <code><span class="prompt" aria-hidden="true">$</span>{installCommand}</code>
-          <button onclick={copyInstall} aria-label="Copy install command">
-            {copied ? 'Copied' : 'Copy'}
-          </button>
+      <h1>The Beeper CLI built for agents</h1>
+      <p class="tagline">bpr wraps Beeper Desktop in short stable ids, output that flips to JSON when piped, structured errors with hints, and a one-shot prime contract — everything an LLM needs to drive your chats.</p>
+
+      <div class="hero-actions">
+        <div class="mode-toggle">
+          <button class:active={mode === 'install'} onclick={() => (mode = 'install')}>Install</button>
+          <button class:active={mode === 'run'} onclick={() => (mode = 'run')}>Run</button>
+          <button class:active={mode === 'agent'} onclick={() => (mode = 'agent')}>Agent</button>
+        </div>
+        <div class="command-box">
+          <code>{display_map[mode]}</code>
+          <button class="copy-btn" onclick={copyCommand}>{copied ? 'Copied' : 'Copy'}</button>
         </div>
       </div>
+
+      <div class="hero-links">
+        <a href="https://github.com/doublej/bpr" target="_blank" rel="noopener noreferrer" class="hero-link">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo">
+    <div class="container">
+      <div class="demo-header">
+        <div class="demo-header-text">
+          <h2>{steps[step].title}</h2>
+          <p class="description">{steps[step].description}</p>
+        </div>
+        <div class="demo-nav">
+          <button class="nav-arrow" disabled={step === 0} onclick={() => step--}>&larr;</button>
+          <span class="demo-count">{step + 1} / {steps.length}</span>
+          <button class="nav-arrow" disabled={step === steps.length - 1} onclick={() => step++}>&rarr;</button>
+        </div>
+      </div>
+      <Terminal variant="green">
+        {#if step === 0}
+          <div><span class="tg-prompt">$</span> bpr prime</div>
+          <div class="tg-bright">bpr — Beeper Desktop CLI for agents</div>
+          <div><span class="tg-dim">token:</span> detected ✓  <span class="tg-dim">accounts:</span> 4 connected</div>
+          <div><span class="tg-dim">ids:</span> CHT- MSG- ACC- USR-   <span class="tg-dim">refs:</span> @1..@N @last</div>
+          <div><span class="tg-dim">output:</span> table on a TTY · JSON when piped</div>
+        {:else if step === 1}
+          <div><span class="tg-prompt">$</span> bpr chats search "design team"</div>
+          <div><span class="tg-bright">@1</span>  CHT-7   Design Team       slack      12 unread</div>
+          <div><span class="tg-bright">@2</span>  CHT-3   Jane Designer     whatsapp    2 unread</div>
+          <div><span class="tg-bright">@3</span>  CHT-9   Figma Updates     slack       0 unread</div>
+        {:else if step === 2}
+          <div><span class="tg-prompt">$</span> bpr messages search "invoice has:file from:me after:2w"</div>
+          <div><span class="tg-bright">@1</span>  MSG-4a  CHT-7  you  "Latest invoice attached →"  2d ago  📎</div>
+          <div><span class="tg-bright">@2</span>  MSG-19  CHT-2  you  "Invoice #221 for March"     9d ago  📎</div>
+          <div class="tg-dim">2 messages</div>
+        {:else if step === 3}
+          <div><span class="tg-prompt">$</span> bpr send CHT-7 "Approved — shipping today."</div>
+          <div class="tg-bright">MSG-5c</div>
+        {:else}
+          <div><span class="tg-prompt">$</span> bpr chats list | jq '.[0]'</div>
+          <div>{'{'}</div>
+          <div>  <span class="tg-dim">"id":</span> "CHT-7",</div>
+          <div>  <span class="tg-dim">"name":</span> "Design Team",</div>
+          <div>  <span class="tg-dim">"network":</span> "slack",</div>
+          <div>  <span class="tg-dim">"unread":</span> 12</div>
+          <div>{'}'}</div>
+        {/if}
+      </Terminal>
     </div>
   </section>
 
   <section class="features">
     <div class="container">
-      <h2>Features</h2>
+      <h2>What it does</h2>
       <div class="grid">
-        {#each features as feature, i}
-          <article class="feature-card" style="animation-delay: {i * 120}ms">
+        {#each features as feature}
+          <div class="feature-card">
+            <div class="feature-icon">{feature.icon}</div>
             <h3>{feature.title}</h3>
             <p>{feature.description}</p>
-          </article>
+          </div>
         {/each}
+      </div>
+      <div class="features-cta">
+        <a href="{base}/features" class="features-link">See all features &rarr;</a>
       </div>
     </div>
   </section>
 
-  <section class="getting-started">
+  <section class="cta">
     <div class="container">
-      <h2>Getting Started</h2>
-      <div class="steps">
-        {#each steps as step, i}
-          <div class="step" style="animation-delay: {i * 120}ms">
-            <div class="step-number">{i + 1}</div>
-            <div class="step-content">
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-              <pre><code>{step.code}</code></pre>
-            </div>
-          </div>
-        {/each}
-      </div>
+      <h2>Ready to start?</h2>
+      <pre class="cta-install"><code>{display_map.install}</code></pre>
+      <p>Needs <a href="https://www.beeper.com/" target="_blank" rel="noopener noreferrer">Beeper Desktop</a> running with <code class="inline">BEEPER_ACCESS_TOKEN</code> set · <a href="https://github.com/doublej/bpr" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT License</p>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="container">
-    <p>
-      <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <span class="dot">•</span>
-      <a href="{repoUrl}/blob/main/README.md" target="_blank" rel="noopener noreferrer">Docs</a>
-    </p>
-  </div>
-</footer>
-
 <style>
-  .hero {
-    padding: calc(var(--section-padding) * 1.5) var(--container-padding) var(--section-padding);
-    text-align: center;
-    animation: fadeSlideUp 0.5s ease-out forwards;
-  }
-
-  h1 {
-    font-size: 3rem;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    margin-bottom: 0.5rem;
-  }
-
-  .tagline {
-    font-size: 1.25rem;
-    color: var(--text-tertiary);
-    margin-bottom: 1.5rem;
-  }
-
-  .description {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    max-width: 640px;
+  .container {
+    max-width: var(--container-max-width);
     margin: 0 auto;
+    padding: 0 var(--container-padding);
   }
 
-  .install {
-    padding: 0 var(--container-padding) var(--section-padding);
-    animation: fadeSlideUp 0.5s ease-out 0.2s forwards;
-    opacity: 0;
-  }
+  section { padding: var(--section-padding) 0; }
 
-  .install-inner {
-    max-width: 720px;
-    margin: 0 auto;
-  }
+  .hero { text-align: center; animation: fadeSlideUp 0.5s ease-out forwards; }
+  h1 { font-size: 2.6rem; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 1rem; }
+  .tagline { font-size: 1.15rem; color: var(--text-secondary); max-width: 660px; margin: 0 auto 2rem; }
 
-  .install-label {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--text-tertiary);
-    margin-bottom: 8px;
+  .hero-actions { max-width: 540px; margin: 0 auto 1.5rem; }
+  .mode-toggle { display: inline-flex; gap: 4px; background: var(--accent-subtle); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
+  .mode-toggle button {
+    border: none; background: transparent; font: inherit; font-size: 0.85rem; font-weight: 500;
+    color: var(--text-secondary); padding: 6px 16px; border-radius: 7px; cursor: pointer; transition: background 0.15s, color 0.15s;
   }
+  .mode-toggle button.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-  .install-box {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 14px 14px 18px;
+  .command-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--bg-code); border-radius: 10px; padding: 14px 16px;
   }
-
-  .install-box code {
-    flex: 1;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: var(--text-primary);
-    white-space: pre-wrap;
-    word-break: break-word;
-    padding-top: 5px;
+  .command-box code { color: var(--text-code); font-size: 0.9rem; }
+  .copy-btn {
+    border: none; background: rgba(255,255,255,0.1); color: #ddd; font: inherit; font-size: 0.8rem;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: background 0.15s;
   }
+  .copy-btn:hover { background: rgba(255,255,255,0.18); }
 
-  .install-box .prompt {
-    color: var(--text-tertiary);
-    user-select: none;
-    margin-right: 0.5ch;
+  .hero-link { color: var(--accent); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+  .hero-link:hover { text-decoration: underline; }
+
+  .demo-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; gap: 16px; }
+  .demo-header h2 { font-size: 1.4rem; font-weight: 600; }
+  .demo-nav { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .nav-arrow {
+    border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary);
+    width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1rem;
   }
+  .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+  .demo-count { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--text-tertiary); }
 
-  .install-box button {
-    flex-shrink: 0;
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 10px 18px;
-    font-family: 'Instrument Sans', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    min-height: 44px;
-    transition: opacity 0.2s ease;
-  }
+  .features h2, .cta h2 { font-size: 1.8rem; font-weight: 600; text-align: center; margin-bottom: 2rem; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gap); }
+  .feature-card { background: var(--bg-secondary); padding: 24px; border: 1px solid var(--border); border-radius: 12px; }
+  .feature-icon { font-family: 'DM Mono', monospace; font-size: 1.4rem; color: var(--accent); margin-bottom: 12px; }
+  .feature-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+  .feature-card p { font-size: 0.95rem; color: var(--text-secondary); }
+  .features-cta { text-align: center; margin-top: 2rem; }
+  .features-link { color: var(--accent); text-decoration: none; font-weight: 500; }
 
-  .install-box button:hover {
-    opacity: 0.85;
-  }
+  .cta { text-align: center; }
+  .cta-install { display: inline-block; background: var(--bg-code); color: var(--text-code); padding: 14px 20px; border-radius: 10px; margin-bottom: 1rem; }
+  .cta a { color: var(--accent); text-decoration: none; }
+  .inline { background: var(--accent-subtle); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
 
-  .features,
-  .getting-started {
-    padding: var(--section-padding) var(--container-padding);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--grid-gap);
-  }
-
-  .feature-card {
-    background: var(--bg-secondary);
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    animation: fadeSlideUp 0.5s ease-out forwards;
-    opacity: 0;
-  }
-
-  .feature-card h3 {
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
-
-  .feature-card p {
-    font-size: 1rem;
-    color: var(--text-secondary);
-  }
-
-  .steps {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    max-width: 820px;
-  }
-
-  .step {
-    display: flex;
-    gap: 18px;
-    animation: fadeSlideUp 0.5s ease-out forwards;
-    opacity: 0;
-  }
-
-  .step-number {
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 1rem;
-  }
-
-  .step-content {
-    flex: 1;
-  }
-
-  .step-content h3 {
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-  }
-
-  .step-content p {
-    color: var(--text-secondary);
-    font-size: 1rem;
-    margin-bottom: 0.75rem;
-  }
-
-  footer {
-    padding: var(--section-padding) var(--container-padding);
-    text-align: center;
-    border-top: 1px solid var(--border);
-    color: var(--text-tertiary);
-  }
-
-  footer .dot {
-    margin: 0 8px;
-    color: var(--text-tertiary);
-  }
-
-  @media (max-width: 1000px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 700px) {
-    h1 {
-      font-size: 2.25rem;
-    }
-    .grid {
-      grid-template-columns: 1fr;
-    }
-    .install-box {
-      flex-direction: column;
-      align-items: stretch;
-      padding: 12px;
-    }
-    .install-box button {
-      width: 100%;
-    }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2rem; }
+    .demo-header { flex-direction: column; align-items: flex-start; }
   }
 </style>
