@@ -72,6 +72,7 @@ var searchSyntax = []string{
 
 var workflow = []string{
 	"bpr doctor — confirm token, connectivity, and connected accounts",
+	"bpr auth login [--ttl 12h] — cache the token for this dir (Keychain); then you can unset BEEPER_ACCESS_TOKEN",
 	"bpr chats list / bpr chats search <q> — find a chat, note its CHT- id",
 	"bpr chats stale [--days N] — surface chats that have gone quiet",
 	`bpr messages search "<text> from:me has:media after:7d" — filtered search`,
@@ -88,6 +89,7 @@ var guards = []string{
 	"Use only the commands listed here; do not invent flags.",
 	"Pipe to capture JSON (e.g. bpr chats list | jq) and check the exit code before trusting output.",
 	"Set BEEPER_ACCESS_TOKEN before read commands; run bpr doctor to verify connectivity.",
+	"Or run bpr auth login once to cache the token (macOS Keychain, per directory, default 12h); the env var still overrides it.",
 	"send writes to a real chat — preview with --dry-run; it prints only the new message id.",
 	"Save repeated flags with bpr config set limit|account|format <value>.",
 }

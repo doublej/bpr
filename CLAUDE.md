@@ -21,6 +21,7 @@ Use these names exactly — they are this project's ubiquitous language.
 - **watch** — subscribing to a Chat's updates, pull-style: `watch check` returns only Messages newer than the watermark, then advances it. No daemon — bpr is one-shot.
 - **subscription** — a watched Chat (`watch.Sub`): a `CHT-` id plus a watermark; persisted in `~/.config/bpr/watch.json`.
 - **watermark** — the `Since` timestamp on a subscription: the newest Message already seen, so a check returns only what arrived after it.
+- **auth cache** — the per-working-directory access-token store (`internal/authcache`, macOS Keychain, TTL'd). A fallback for `BEEPER_ACCESS_TOKEN`: `bpr auth login` caches it, commands read it when the env var is unset. The env var always wins.
 - **verb-group** — a top-level command package (chats, messages, …) doing 2nd-level dispatch on `args[0]`.
 - **the seam** — the `internal/beeper` adapter boundary; the only SDK importer.
 - **prime contract** — the agent-orientation document emitted by `bpr prime` (built in `internal/primer`).
@@ -32,7 +33,7 @@ Use these names exactly — they are this project's ubiquitous language.
 main.go                  # thin: main() → cli.Main(os.Args[1:], registry()) → exit code
 internal/
   cli/                   # composition root: globals pre-parse, registry, dispatch, help, error→exit
-  command/<group>/       # one verb-group per dir (chats, messages, count, open, pick, send, takeout, accounts, contacts, doctor, config, upgrade, agent, watch, meta); 2nd-level dispatch on args[0]
+  command/<group>/       # one verb-group per dir (chats, messages, count, open, pick, send, takeout, accounts, contacts, doctor, config, upgrade, agent, watch, auth, meta); 2nd-level dispatch on args[0]
   beeper/                # THE SDK adapter — the only package importing the SDK; + beepertest fake
   domain/                # bpr's own flat models — zero SDK imports
   ids/                   # short stable ids (CHT-/MSG-/ACC-/USR-) + Matrix strip + persistent short→raw store
@@ -42,11 +43,12 @@ internal/
   primer/                # the `prime` agent contract (Markdown + JSON)
   apperr/                # structured code/message/hint/category/retryable errors
   settings/              # persisted user defaults (~/.config/bpr/config.json)
+  authcache/             # per-CWD access-token cache (macOS Keychain, TTL'd); BEEPER_ACCESS_TOKEN fallback
 ```
 
 The runtime path is `binary → main → cli.Main → registry dispatch → command → beeper adapter → SDK`. `main` only builds the registry and maps the returned error to an exit code. New behaviour is a new `command/<group>` package (registered in `main`) or a method on the `beeper.Client` interface; the adapter boundary keeps everything above it testable against `beepertest.Fake`.
 
-**Context boundaries** — before changing one of these, read its package packet (each has its own `CLAUDE.md`): `internal/beeper/` (the SDK seam), `internal/cli/` (dispatch + Deps + error→exit), `internal/ids/` (short↔raw id store), `internal/query/` (the search DSL), `internal/render/` (output contract), `internal/primer/` (the `prime` contract).
+**Context boundaries** — before changing one of these, read its package packet (each has its own `CLAUDE.md`): `internal/beeper/` (the SDK seam), `internal/cli/` (dispatch + Deps + error→exit), `internal/ids/` (short↔raw id store), `internal/query/` (the search DSL), `internal/render/` (output contract), `internal/primer/` (the `prime` contract), `internal/authcache/` (the per-CWD token cache).
 
 ## Invariants
 
