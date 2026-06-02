@@ -18,11 +18,13 @@ func New() cli.Command { return command{} }
 
 func (command) Name() string    { return "send" }
 func (command) Summary() string { return "send a message to a chat (prints the new id)" }
-func (command) Usage() string   { return "send <chat> <text...> [--reply-to <id>] [--dry-run]" }
+func (command) Usage() string {
+	return "send <chat> <text...> [--reply-to <id>] [--no-nick] [--dry-run]"
+}
 
 type req struct {
 	chat, text, replyTo string
-	dry                 bool
+	dry, noNick         bool
 }
 
 func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
@@ -30,6 +32,7 @@ func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 	if err != nil {
 		return err
 	}
+	r.text = withNick(d.Nickname, r)
 	if r.dry {
 		return d.Out.Scalar("dry-run → would send to " + r.chat + ": " + r.text)
 	}
@@ -38,6 +41,16 @@ func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 		return err
 	}
 	return d.Out.Scalar(msg.ID)
+}
+
+// withNick prepends the agent's nickname as "<nick>: " so the human on the other
+// end knows the message is from the agent, not the account owner. An unset
+// nickname or --no-nick sends the text verbatim.
+func withNick(nick string, r req) string {
+	if nick == "" || r.noNick {
+		return r.text
+	}
+	return nick + ": " + r.text
 }
 
 func sendParams(d *cli.Deps, r req) beeper.SendParams {
@@ -57,6 +70,8 @@ func parse(args []string) (req, error) {
 		switch {
 		case args[i] == "--dry-run":
 			r.dry = true
+		case args[i] == "--no-nick":
+			r.noNick = true
 		case args[i] == "--reply-to" && i+1 < len(args):
 			i++
 			r.replyTo = args[i]
@@ -68,7 +83,7 @@ func parse(args []string) (req, error) {
 	}
 	if len(rest) < 2 {
 		return req{}, apperr.New(apperr.CategoryUser, "USAGE", "send needs a chat and message text").
-			WithHint("send <chat> <text...> [--reply-to <id>] [--dry-run]").
+			WithHint("send <chat> <text...> [--reply-to <id>] [--no-nick] [--dry-run]").
 			WithSuggestion(`bpr send @1 "on my way"`)
 	}
 	r.chat, r.text = rest[0], strings.Join(rest[1:], " ")

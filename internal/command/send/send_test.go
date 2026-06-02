@@ -46,6 +46,42 @@ func TestSendDryRunDoesNotSend(t *testing.T) {
 	}
 }
 
+func TestSendPrependsNickname(t *testing.T) {
+	fake := &beepertest.Fake{}
+	d, _ := deps(fake)
+	d.Nickname = "Sparky"
+	if err := New().Run(context.Background(), d, []string{"CHT-1", "hi", "there"}); err != nil {
+		t.Fatal(err)
+	}
+	if fake.LastSend.Text != "Sparky: hi there" {
+		t.Errorf("sent text = %q, want the nickname prefixed", fake.LastSend.Text)
+	}
+}
+
+func TestSendNoNickSuppressesPrefix(t *testing.T) {
+	fake := &beepertest.Fake{}
+	d, _ := deps(fake)
+	d.Nickname = "Sparky"
+	if err := New().Run(context.Background(), d, []string{"CHT-1", "hi", "--no-nick"}); err != nil {
+		t.Fatal(err)
+	}
+	if fake.LastSend.Text != "hi" {
+		t.Errorf("sent text = %q, want no prefix with --no-nick", fake.LastSend.Text)
+	}
+}
+
+func TestSendDryRunShowsNickname(t *testing.T) {
+	fake := &beepertest.Fake{}
+	d, out := deps(fake)
+	d.Nickname = "Sparky"
+	if err := New().Run(context.Background(), d, []string{"CHT-1", "hi", "--dry-run"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "Sparky: hi") {
+		t.Errorf("dry-run should preview the prefixed text, got %q", out.String())
+	}
+}
+
 func TestSendNeedsChatAndText(t *testing.T) {
 	d, _ := deps(&beepertest.Fake{})
 	if err := New().Run(context.Background(), d, []string{"CHT-1"}); err == nil {
