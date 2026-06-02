@@ -20,14 +20,15 @@ const defaultLimit = 20
 
 // Deps are the shared services threaded into every command.
 type Deps struct {
-	Client  beeper.Client
-	IDs     *ids.Store
-	Session *session.Store
-	Out     *render.Renderer
-	Reg     *Registry
-	Quiet   bool
-	Limit   int
-	Account string // resolved raw account id; "" = all accounts
+	Client   beeper.Client
+	IDs      *ids.Store
+	Session  *session.Store
+	Out      *render.Renderer
+	Reg      *Registry
+	Quiet    bool
+	Limit    int
+	Account  string // resolved raw account id; "" = all accounts
+	Nickname string // agent's chat persona, prepended by send ("" = none)
 }
 
 // Main parses globals, merges saved defaults, builds deps, dispatches, and maps
@@ -80,6 +81,7 @@ func deps(store *ids.Store, out *render.Renderer, reg *Registry, g Globals, cfg 
 		Client: beeper.Open(beeperEnv(), store), IDs: store, Session: session.Open(),
 		Out: out, Reg: reg, Quiet: g.Quiet,
 		Limit: resolveLimit(limit), Account: store.Resolve(orElse(g.Account, cfg.Account)),
+		Nickname: cfg.Nickname,
 	}
 }
 

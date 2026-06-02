@@ -11,10 +11,11 @@ import (
 
 // Config holds the persisted defaults. Zero values mean "unset".
 type Config struct {
-	Limit   int    `json:"limit,omitempty"`
-	Account string `json:"account,omitempty"`
-	Format  string `json:"format,omitempty"`  // "json" | "md" | ""
-	AuthTTL string `json:"authTTL,omitempty"` // default `auth login` lifetime, e.g. "12h"
+	Limit    int    `json:"limit,omitempty"`
+	Account  string `json:"account,omitempty"`
+	Format   string `json:"format,omitempty"`   // "json" | "md" | ""
+	AuthTTL  string `json:"authTTL,omitempty"`  // default `auth login` lifetime, e.g. "12h"
+	Nickname string `json:"nickname,omitempty"` // agent's chat persona, prepended to each send
 }
 
 func path() string {
