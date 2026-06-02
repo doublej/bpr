@@ -19,9 +19,11 @@ type command struct{}
 // New returns the `config` command.
 func New() cli.Command { return command{} }
 
-func (command) Name() string    { return "config" }
-func (command) Summary() string { return "view or set saved defaults (limit, account, format)" }
-func (command) Usage() string   { return "config | config get <key> | config set <key> <value>" }
+func (command) Name() string { return "config" }
+func (command) Summary() string {
+	return "view or set saved defaults (limit, account, format, nickname)"
+}
+func (command) Usage() string { return "config | config get <key> | config set <key> <value>" }
 
 func (command) Run(_ context.Context, d *cli.Deps, args []string) error {
 	switch {
@@ -60,6 +62,8 @@ func get(d *cli.Deps, args []string) error {
 		return d.Out.Scalar(c.Format)
 	case "auth-ttl":
 		return d.Out.Scalar(c.AuthTTL)
+	case "nickname":
+		return d.Out.Scalar(c.Nickname)
 	default:
 		return unknownKey(args[0])
 	}
@@ -68,7 +72,7 @@ func get(d *cli.Deps, args []string) error {
 func set(d *cli.Deps, args []string) error {
 	if len(args) < 2 {
 		return apperr.New(apperr.CategoryUser, "USAGE", "config set needs a key and value").
-			WithHint("config set <limit|account|format> <value>")
+			WithHint("config set <limit|account|format|auth-ttl|nickname> <value>")
 	}
 	c := settings.Load()
 	if err := apply(&c, args[0], args[1]); err != nil {
@@ -96,6 +100,8 @@ func apply(c *settings.Config, key, value string) error {
 			return apperr.New(apperr.CategoryUser, "BAD_VALUE", "auth-ttl must be a duration like 12h")
 		}
 		c.AuthTTL = value
+	case "nickname":
+		c.Nickname = value
 	default:
 		return unknownKey(key)
 	}
@@ -118,5 +124,6 @@ func text(c settings.Config) string {
 	fmt.Fprintf(&b, "account:  %s\n", c.Account)
 	fmt.Fprintf(&b, "format:   %s\n", c.Format)
 	fmt.Fprintf(&b, "auth-ttl: %s\n", c.AuthTTL)
+	fmt.Fprintf(&b, "nickname: %s\n", c.Nickname)
 	return b.String()
 }

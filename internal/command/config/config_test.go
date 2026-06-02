@@ -30,6 +30,21 @@ func TestSetThenGetRoundTrips(t *testing.T) {
 	}
 }
 
+func TestSetNicknameRoundTrips(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	d, out := deps()
+	if err := New().Run(context.Background(), d, []string{"set", "nickname", "Sparky"}); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if err := New().Run(context.Background(), d, []string{"get", "nickname"}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(out.String()) != "Sparky" {
+		t.Errorf("get nickname = %q, want Sparky", out.String())
+	}
+}
+
 func TestSetRejectsBadFormat(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	d, _ := deps()
