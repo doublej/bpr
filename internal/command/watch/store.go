@@ -11,12 +11,15 @@ import (
 // Sub is one watched chat plus a watermark: Since is the timestamp of the newest
 // message already seen, so a check returns only messages that arrived after it.
 // Chat is the short CHT- id (stable and user-facing); Added records when the
-// subscription began.
+// subscription began. Keywords are optional wake-words: when set, a check
+// returns only new messages containing one of them; empty means every new
+// message wakes the agent.
 type Sub struct {
-	Chat  string    `json:"chat"`
-	Title string    `json:"title"`
-	Since time.Time `json:"since"`
-	Added time.Time `json:"added"`
+	Chat     string    `json:"chat"`
+	Title    string    `json:"title"`
+	Since    time.Time `json:"since"`
+	Added    time.Time `json:"added"`
+	Keywords []string  `json:"keywords,omitempty"`
 }
 
 // Store persists watch subscriptions at ~/.config/bpr/watch.json (honoring

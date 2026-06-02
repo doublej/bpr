@@ -11,6 +11,7 @@ import (
 
 	"github.com/doublej/bpr/internal/apperr"
 	"github.com/doublej/bpr/internal/cli"
+	"github.com/doublej/bpr/internal/domain"
 	"github.com/doublej/bpr/internal/render"
 )
 
@@ -22,7 +23,7 @@ func New() cli.Command { return command{} }
 func (command) Name() string    { return "watch" }
 func (command) Summary() string { return "subscribe to a chat and pull only what's new" }
 func (command) Usage() string {
-	return "watch add <chat> | watch list | watch rm <chat> | watch check [chat] [--peek]"
+	return "watch add <chat> [--keyword <w>]… | watch list | watch rm <chat> | watch check [chat] [--peek]"
 }
 
 func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
@@ -45,28 +46,67 @@ func (command) Run(ctx context.Context, d *cli.Deps, args []string) error {
 
 func usage() error {
 	return apperr.New(apperr.CategoryUser, "USAGE", "unknown watch subcommand").
-		WithHint("watch add <chat> | watch list | watch rm <chat> | watch check [chat] [--peek]").
+		WithHint("watch add <chat> [--keyword <w>]… | watch list | watch rm <chat> | watch check [chat] [--peek]").
 		WithSuggestion("bpr watch list")
 }
 
 func runAdd(ctx context.Context, d *cli.Deps, args []string) error {
-	if len(args) == 0 {
+	keywords, rest := pullKeywords(args)
+	if len(rest) == 0 {
 		return needChat("watch add")
 	}
-	chat, err := d.Client.ChatGet(ctx, d.ResolveRef(args[0]))
+	chat, err := d.Client.ChatGet(ctx, d.ResolveRef(rest[0]))
 	if err != nil {
 		return err
 	}
+	return saveWatch(d, chat, keywords)
+}
+
+// saveWatch creates a new subscription, or — if the chat is already watched —
+// replaces its keywords while keeping the watermark. Re-adding with no --keyword
+// leaves an existing watch unchanged.
+func saveWatch(d *cli.Deps, chat domain.Chat, keywords []string) error {
 	store := Open()
-	if existing, ok := store.Get(chat.ID); ok {
-		return d.Out.Emit(subLine("already watching", existing), existing)
+	sub, ok := store.Get(chat.ID)
+	switch {
+	case !ok:
+		now := time.Now()
+		sub = Sub{Chat: chat.ID, Title: chat.Title, Since: now, Added: now, Keywords: keywords}
+	case keywords != nil:
+		sub.Keywords = keywords
+	default:
+		return d.Out.Emit(subLine("already watching", sub), sub)
 	}
-	now := time.Now()
-	sub := Sub{Chat: chat.ID, Title: chat.Title, Since: now, Added: now}
 	if err := store.Upsert(sub); err != nil {
 		return saveErr(err)
 	}
-	return d.Out.Emit(subLine("watching", sub), sub)
+	return d.Out.Emit(subLine(verbFor(ok), sub), sub)
+}
+
+func verbFor(existing bool) string {
+	if existing {
+		return "updated"
+	}
+	return "watching"
+}
+
+// pullKeywords extracts every --keyword <w> / -k <w> / --keyword=<w> from args,
+// returning the collected wake-words and the remaining args. A nil result means
+// none were given — distinct from an explicit empty replacement.
+func pullKeywords(args []string) ([]string, []string) {
+	var keywords, rest []string
+	for i := 0; i < len(args); i++ {
+		switch {
+		case (args[i] == "--keyword" || args[i] == "-k") && i+1 < len(args):
+			i++
+			keywords = append(keywords, args[i])
+		case strings.HasPrefix(args[i], "--keyword="):
+			keywords = append(keywords, strings.TrimPrefix(args[i], "--keyword="))
+		default:
+			rest = append(rest, args[i])
+		}
+	}
+	return keywords, rest
 }
 
 func runList(d *cli.Deps) error {
@@ -99,16 +139,20 @@ func keyOf(d *cli.Deps, arg string) string {
 }
 
 func subLine(verb string, s Sub) string {
-	return verb + " " + s.Chat + "  " + s.Title + "\n"
+	line := verb + " " + s.Chat + "  " + s.Title
+	if len(s.Keywords) > 0 {
+		line += "  [" + strings.Join(s.Keywords, ", ") + "]"
+	}
+	return line + "\n"
 }
 
 func listText(subs []Sub) string {
 	rows := make([][]string, 0, len(subs))
 	for _, s := range subs {
-		rows = append(rows, []string{s.Chat, render.Trunc(s.Title, 28),
-			s.Since.Format("01-02 15:04")})
+		rows = append(rows, []string{s.Chat, render.Trunc(s.Title, 24),
+			s.Since.Format("01-02 15:04"), strings.Join(s.Keywords, ",")})
 	}
-	return render.Table([]string{"CHAT", "TITLE", "SINCE"}, rows)
+	return render.Table([]string{"CHAT", "TITLE", "SINCE", "KEYWORDS"}, rows)
 }
 
 func needChat(cmd string) error {

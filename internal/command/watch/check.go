@@ -3,6 +3,7 @@ package watch
 import (
 	"context"
 	"sort"
+	"strings"
 
 	"github.com/doublej/bpr/internal/apperr"
 	"github.com/doublej/bpr/internal/beeper"
@@ -26,12 +27,48 @@ func runCheck(ctx context.Context, d *cli.Deps, args []string) error {
 		if err != nil {
 			return err
 		}
-		msgs = append(msgs, fresh...)
 		if err := maybeAdvance(store, sub, fresh, peek); err != nil {
 			return saveErr(err)
 		}
+		msgs = append(msgs, wake(d, sub, fresh)...)
 	}
 	return emit(d, msgs)
+}
+
+// wake returns the messages that should wake the agent: all fresh ones when the
+// sub has no keywords, otherwise only those containing a keyword. The watermark
+// has already advanced past everything seen, so when keywords filter all the
+// fresh messages out, wake notes the activity on stderr — letting the agent tell
+// "nothing new" apart from "new chatter, but none of my words".
+func wake(d *cli.Deps, sub Sub, fresh []domain.Message) []domain.Message {
+	if len(sub.Keywords) == 0 {
+		return fresh
+	}
+	matched := matching(fresh, sub.Keywords)
+	if len(matched) == 0 && len(fresh) > 0 {
+		d.Out.Notice("%s: %d new, none matched keywords", sub.Chat, len(fresh))
+	}
+	return matched
+}
+
+func matching(msgs []domain.Message, keywords []string) []domain.Message {
+	out := msgs[:0:0]
+	for _, m := range msgs {
+		if hasKeyword(m.Text, keywords) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+func hasKeyword(text string, keywords []string) bool {
+	lower := strings.ToLower(text)
+	for _, k := range keywords {
+		if strings.Contains(lower, strings.ToLower(k)) {
+			return true
+		}
+	}
+	return false
 }
 
 // pick returns the sub for an optional chat arg, or all subs when none is given.
