@@ -16,6 +16,7 @@ func (d Data) Markdown() string {
 	fmt.Fprintf(&b, "## Output\n%s\n\n", d.Output)
 	section(&b, "Error codes", d.errorLines())
 	section(&b, "Workflow", d.Workflow)
+	section(&b, "Live chats", d.LiveChat)
 	section(&b, "Guardrails", d.Guards)
 	b.WriteString(d.envLine())
 	return b.String()

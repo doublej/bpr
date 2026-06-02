@@ -11,8 +11,8 @@ func TestMarkdownIncludesEveryContractSection(t *testing.T) {
 	md := d.Markdown()
 	for _, want := range []string{
 		"# bpr v0.1.0", "## Commands", "chats", "## IDs", "CHT-",
-		"## Error codes", "AUTH", "## Workflow", "## Guardrails",
-		"BEEPER_ACCESS_TOKEN: set",
+		"## Error codes", "AUTH", "## Workflow", "## Live chats", "nickname",
+		"--keyword", "## Guardrails", "BEEPER_ACCESS_TOKEN: set",
 	} {
 		if !strings.Contains(md, want) {
 			t.Errorf("markdown missing %q", want)

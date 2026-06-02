@@ -36,6 +36,7 @@ type Data struct {
 	Output   string    `json:"outputContract"`
 	Errors   []ErrCode `json:"errorCodes"`
 	Workflow []string  `json:"workflow"`
+	LiveChat []string  `json:"liveChat"`
 	Guards   []string  `json:"guardrails"`
 	Env      Env       `json:"env"`
 }
@@ -79,10 +80,22 @@ var workflow = []string{
 	"bpr messages list <CHT-id> / bpr messages get <id> — read or inspect in full",
 	"reuse results by position: bpr open @1, bpr messages list @2 (no re-query)",
 	"bpr count messages|chats <query> — how many match, without fetching bodies",
-	"bpr send <chat> <text> — reply, prints only the new id (add --dry-run to preview)",
+	"bpr send <chat> <text> — reply, prints only the new id (add --dry-run to preview); set a nickname first (see Live chats) so the human knows it's you",
 	"bpr takeout <chat> --out chat.md — export a full transcript to a file",
 	"bpr contacts list --account <ACC-id> — look up people on an account",
-	"bpr watch add <CHT-id> … bpr watch check — only what's new since you subscribed",
+	"bpr watch add <CHT-id> [--keyword <w>]… then bpr watch check — only what's new since you subscribed (or only your wake-words; see Live chats)",
+}
+
+// liveChat documents how to operate someone's real conversations responsibly:
+// announce who is speaking (nickname), and choose what wakes you (wake-words).
+var liveChat = []string{
+	"Identify yourself before sending. Set a nickname once with `bpr config set nickname <name>`; it is prepended as \"<name>: \" to every message you send, so the other person knows it's the agent, not the account owner.",
+	"If the user gave no nickname, pick a short, mildly funny/quirky one yourself (e.g. Sparky, Pip, Cobalt, Biscuit) and tell the user what you chose. Keep it friendly and clearly bot-ish.",
+	"To send one message without the prefix (e.g. mid-thread), add --no-nick: `bpr send <chat> <text> --no-nick`. --dry-run previews the exact text, prefix included.",
+	"Wake-words are optional. `bpr watch add <CHT-id> --keyword urgent --keyword \"call me\"` makes `bpr watch check` return only new messages containing one of those words (case-insensitive). Omit --keyword to be woken by ANY new message.",
+	"Re-running `watch add` with new --keyword flags replaces the keywords and keeps the watermark; with no --keyword it leaves an existing watch unchanged.",
+	"You may agree a wake-word with the other person — tell them e.g. \"reply URGENT if it can't wait\" — then watch that word, so routine chatter doesn't wake you but the real signal does.",
+	"`watch check` always advances past everything seen. When keywords are set and new messages arrived but none matched, that is noted on stderr (the chat is active, just quiet on your words) — stdout stays empty so a pipe sees nothing.",
 }
 
 var guards = []string{
@@ -91,7 +104,8 @@ var guards = []string{
 	"Set BEEPER_ACCESS_TOKEN before read commands; run bpr doctor to verify connectivity.",
 	"Or run bpr auth login once to cache the token (macOS Keychain, per directory, default 12h); the env var still overrides it.",
 	"send writes to a real chat — preview with --dry-run; it prints only the new message id.",
-	"Save repeated flags with bpr config set limit|account|format <value>.",
+	"Set a nickname before sending and prefer narrow wake-words over watch-everything — see Live chats.",
+	"Save repeated flags with bpr config set limit|account|format|nickname <value>.",
 }
 
 // New assembles the contract from the live command list and detected env plus
@@ -100,7 +114,7 @@ func New(version string, cmds []Command, env Env) Data {
 	return Data{
 		Name: "bpr", Version: version, Purpose: purpose, Commands: cmds, Globals: globals,
 		Search: searchSyntax, IDScheme: idScheme, Output: outputContract, Errors: errorCodes(),
-		Workflow: workflow, Guards: guards, Env: env,
+		Workflow: workflow, LiveChat: liveChat, Guards: guards, Env: env,
 	}
 }
 
